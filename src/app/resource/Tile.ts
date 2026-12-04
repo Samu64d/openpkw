@@ -7,15 +7,16 @@ import Supplier from "../../engine/core/common/Supplier.ts";
 import Image from "../../engine/core/resource/Image.ts";
 import Mesh from "../../engine/core/resource/Mesh.ts";
 import Record from "../../engine/core/reflection/decorators/Record.ts";
+import SpritesheetImageSlicer from "../../engine/core/util/SpritesheetImageSlicer.ts";
 import InvalidOperationException from "../../engine/core/exception/InvalidOperationException.ts";
-import Renderable from "../renderer/Renderable.ts";
-import SpritesheetSlicer from "../util/SpritesheetSlicer.ts";
+import ResourceFile from "./ResourceFile.ts";
+import RenderableResource from "./RenderableResource.ts";
 
 @Record()
-class Tile extends Renderable {
+class Tile extends RenderableResource {
 
-	public static readonly BUILDER: Supplier<Tile.Builder> = (): Tile.Builder => {
-		return new Tile.Builder();
+	public static readonly BUILDER: Supplier<Tile.TileBuilder> = (): Tile.TileBuilder => {
+		return new Tile.TileBuilder();
 	};
 
 	public constructor(name: string, model: Mesh, textureList: Image[], programName: string) {
@@ -26,14 +27,16 @@ class Tile extends Renderable {
 
 namespace Tile {
 
-	export class Builder extends Renderable.Builder {
+	export class TileBuilder extends RenderableResource.RenderableBuilder {
+
+		private static readonly GROUP_NAME: string = "tile";
 
 		private static readonly DEFAULT_PROGRAM_NAME: string = "terrain";
 
 		protected atlasElementSize: Nullable<number>;
 
 		public constructor() {
-			super();
+			super(TileBuilder.GROUP_NAME);
 
 			this.atlasElementSize = null;
 		}
@@ -42,20 +45,26 @@ namespace Tile {
 			if (this.name == null) {
 				throw new InvalidOperationException("Tile name was not provided");
 			}
+			if (this.modelName == null) {
+				throw new InvalidOperationException("Model name was not provided");
+			}
+			if (this.textureName == null) {
+				throw new InvalidOperationException("Texture name was not provided");
+			}
 
-			const model: Mesh = Builder.loadModelFile(this.getModelFilePath());
-			const texture: Image = Builder.loadTextureFile(this.getTextureFilePath());
+			const model: Mesh = ResourceFile.loadModel(this.modelName, this.groupName);
+			const texture: Image = ResourceFile.loadTexture(this.textureName, this.groupName);
 			let textureList: Image[];
 
 			if (this.atlasElementSize != null) {
-				const spritesheetSlicer: SpritesheetSlicer = new SpritesheetSlicer(this.atlasElementSize, SpritesheetSlicer.LayoutOrder.ROW_MAJOR);
+				const spritesheetSlicer: SpritesheetImageSlicer = new SpritesheetImageSlicer(this.atlasElementSize, SpritesheetImageSlicer.LayoutOrder.ROW_MAJOR);
 
 				textureList = spritesheetSlicer.slice(texture);
 			} else {
 				textureList = [texture];
 			}
 
-			const programName: string = this.programName ?? Builder.DEFAULT_PROGRAM_NAME;
+			const programName: string = this.programName ?? TileBuilder.DEFAULT_PROGRAM_NAME;
 
 			return new Tile(this.name, model, textureList, programName);
 		}
@@ -63,22 +72,6 @@ namespace Tile {
 		public withTextureAtlasing(atlasElementSize: number): this {
 			this.atlasElementSize = atlasElementSize;
 			return this;
-		}
-
-		private getModelFilePath(): string {
-			if (this.modelName == null) {
-				throw new InvalidOperationException("Model name was not provided");
-			}
-
-			return "./resources/model/tile/" + this.modelName + ".obj";
-		}
-
-		private getTextureFilePath(): string {
-			if (this.textureName == null) {
-				throw new InvalidOperationException("Texture name was not provided");
-			}
-
-			return "./resources/texture/tile/" + this.textureName + ".png";
 		}
 
 	}

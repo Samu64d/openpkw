@@ -6,9 +6,10 @@
 
 ## Todo:
 
-- Implements built-in DeflateDecoder
-- Implements full OBJDecoder
-- Fix interlacing in PNGDecoder
 - Completing MappedByteBuffer
+- Fix interlacing in PNGDecoder
+- Implements full OBJDecoder
+- Implements built-in DeflateDecoder
+- Add CBORDecoder
 - Remove matrix array based functions
-- Add basic sprite functions
+- Add basic ECS system

@@ -3,7 +3,7 @@
 //
 
 import Disposable from "../core/reflection/decorators/Disposable.ts";
-import FPSCounter from "../core/util/logger/FPSCounter.ts";
+import FPSCounter from "../core/util/FPSCounter.ts";
 import BrowserApplication from "./BrowserApplication.ts";
 
 @Disposable()
@@ -58,6 +58,7 @@ class BrowserFPSCounter implements Disposable.Target {
 
 	public update(): void {
 		this.counter.update();
+
 		let value: number;
 
 		if (this.mode == BrowserFPSCounter.MeasurementMode.LAST_VALUE) {
@@ -85,4 +86,3 @@ namespace BrowserFPSCounter {
 }
 
 export default BrowserFPSCounter;
-

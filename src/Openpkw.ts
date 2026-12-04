@@ -15,10 +15,12 @@ import BrowserKeyboardDriver from "./engine/drivers/keyboard/browser/BrowserKeyb
 import NodeProcess from "./engine/platform/node/NodeProcess.ts";
 import BrowserFPSCounter from "./engine/application/BrowserFPSCounter.ts";
 import CanvasApplication from "./engine/application/CanvasApplication.ts";
-import Tiles from "./app/level/Tiles.ts";
-import Props from "./app/level/Props.ts";
-import Programs from "./app/renderer/Programs.ts";
-import Levels from "./app/level/Levels.ts";
+import TileRegistry from "./app/registry/TileRegistry.ts";
+import PropRegistry from "./app/registry/PropRegistry.ts";
+import SpriteRegistry from "./app/registry/SpriteRegistry.ts";
+import ProgramRegistry from "./app/registry/ProgramRegistry.ts";
+import TileMapRegistry from "./app/registry/TileMapRegistry.ts";
+import LivingEntity from "./app/entity/LivingEntity.ts";
 import LevelRenderer from "./app/renderer/LevelRenderer.ts";
 
 export default class Openpkw extends CanvasApplication {
@@ -45,6 +47,13 @@ export default class Openpkw extends CanvasApplication {
 	private lastKeyPressTime: number;
 	private fpsCounter: BrowserFPSCounter;
 
+	public readonly tileRegistry: TileRegistry;
+	public readonly propRegistry: PropRegistry;
+	public readonly spriteRegistry: SpriteRegistry;
+	public readonly programRegistry: ProgramRegistry;
+	public readonly tileMapRegistry: TileMapRegistry;
+	public player: Nullable<LivingEntity>;
+
 	private constructor() {
 		super(CanvasApplication.ADAPTIVE_RESOLUTION(0.6), true);
 
@@ -55,18 +64,30 @@ export default class Openpkw extends CanvasApplication {
 		this.lastUpdateTime = -1;
 		this.lastKeyPressTime = -1;
 		this.fpsCounter = new BrowserFPSCounter(this, BrowserFPSCounter.MeasurementMode.AVERAGE);
+
+		this.tileRegistry = new TileRegistry();
+		this.propRegistry = new PropRegistry();
+		this.spriteRegistry = new SpriteRegistry();
+		this.programRegistry = new ProgramRegistry();
+		this.tileMapRegistry = new TileMapRegistry();
+		this.player = null;
 	}
 
 	public override onReady(): void {
 		this.logger.info("Start initializing application");
 
-		Tiles.registryAll();
-		Props.registryAll();
-		Programs.registryAll();
-		Levels.registryAll();
-		this.initRenderer();
+		TileRegistry.registryAll(this.tileRegistry);
+		PropRegistry.registryAll(this.propRegistry);
+		SpriteRegistry.registryAll(this.spriteRegistry);
+		ProgramRegistry.registryAll(this.programRegistry);
+		TileMapRegistry.registryAll(this.tileMapRegistry);
+
+		this.initLoop();
 		this.initAudio();
 		this.fpsCounter.appendToBody();
+
+		this.player = new LivingEntity(this.spriteRegistry.get("player"));
+		this.player.getPosition().set(10, 0, 6);
 	}
 
 	public override onClientResize(width: number, height: number): void {
@@ -104,7 +125,7 @@ export default class Openpkw extends CanvasApplication {
 		return this.time;
 	}
 
-	private updateRenderer(): void {
+	private update(): void {
 		if (this.renderer == null) {
 			return;
 		}
@@ -143,22 +164,23 @@ export default class Openpkw extends CanvasApplication {
 			this.time += 1;
 		}
 
+		this.player?.update(this.getTimeProvider());
 		this.renderer.draw(this.time);
-		this.browserWindow.requestAnimationFrame(this.updateRenderer.bind(this));
+		this.browserWindow.requestAnimationFrame(this.update.bind(this));
 		this.fpsCounter.update();
 	}
 
-	private initRenderer(): void {
+	private initLoop(): void {
 		const renderingContext: Nullable<WebGL2RenderingContext> = this.getRenderingContext();
 
 		if (renderingContext == null) {
 			throw new Error("Cannot access rendering context");
 		}
 
-		this.renderer = new LevelRenderer(Levels.get("level_0"), renderingContext);
+		this.renderer = new LevelRenderer(this, this.tileMapRegistry.get("tile_map_0"), renderingContext);
 		this.renderer.init();
 		this.lastUpdateTime = performance.now();
-		this.browserWindow.requestAnimationFrame(this.updateRenderer.bind(this));
+		this.browserWindow.requestAnimationFrame(this.update.bind(this));
 
 		this.logger.info("Requesting update frame completed");
 	}
@@ -170,7 +192,7 @@ export default class Openpkw extends CanvasApplication {
 		audio.src = "./resources/music/track/track_1.mp3";
 		audio.loop = true;
 		audio.style.display = "none";
-		void audio.play();
+		//void audio.play();
 	}
 
 	static {

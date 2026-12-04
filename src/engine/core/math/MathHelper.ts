@@ -34,6 +34,10 @@ export default class MathHelper {
 		return (t - value0) / range;
 	}
 
+	public static smoothAverage(value: number, average: number, smoothFactor: number): number {
+		return value * smoothFactor + average * (1.0 - smoothFactor);
+	}
+
 	public static findPrevPowerOfTwo(value: number): number {
 		if (value <= 1) {
 			return 1;

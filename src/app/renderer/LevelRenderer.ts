@@ -21,15 +21,15 @@ import GLVertexShader from "../../engine/drivers/graphic/gl/GLVertexShader.ts";
 import GLFragmentShader from "../../engine/drivers/graphic/gl/GLFragmentShader.ts";
 import GLProgram from "../../engine/drivers/graphic/gl/GLProgram.ts";
 import GLContextManager from "../../engine/drivers/graphic/gl/GLContextManager.ts";
-import Tile from "../level/Tile.ts";
-import Tiles from "../level/Tiles.ts";
-import Prop from "../level/Prop.ts";
-import Props from "../level/Props.ts";
-import MapDefinition from "../level/MapDefinition.ts";
-import Level from "../level/Level.ts";
-import Renderable from "./Renderable.ts";
-import Program from "./Program.ts";
-import Programs from "./Programs.ts";
+import RenderableResource from "../resource/RenderableResource.ts";
+import Tile from "../resource/Tile.ts";
+import Prop from "../resource/Prop.ts";
+import Sprite from "../resource/Sprite.ts";
+import Program from "../resource/Program.ts";
+import MapDefinition from "../resource/MapDefinition.ts";
+import TileMap from "../resource/TileMap.ts";
+import LivingEntity from "../entity/LivingEntity.ts";
+import Openpkw from "../../Openpkw.ts";
 
 export default class LevelRenderer {
 
@@ -41,17 +41,16 @@ export default class LevelRenderer {
 
 	private static readonly FOV: number = 0.785;
 
-	private readonly level: Level;
+	private readonly tileMap: TileMap;
 	private readonly context: WebGL2RenderingContext;
 	private readonly tiles: Map<string, Tile>;
 	private readonly props: Map<string, Prop>;
+	private readonly sprites: Map<string, Sprite>;
 	private readonly programs: Map<string, Program>;
-
 	private readonly modelMap: Map<string, GLVertexArray>;
 	private readonly modelTextureListMap: Map<string, GLTexture[]>;
 	private readonly modelProgramMap: Map<string, GLProgram>;
 	private readonly programMap: Map<string, GLProgram>;
-
 	private readonly contextManager: GLContextManager;
 	private readonly viewport: Viewport;
 	private readonly projection: Projection;
@@ -59,18 +58,17 @@ export default class LevelRenderer {
 	private time: number;
 	private debugLines: boolean;
 
-	public constructor(level: Level, context: WebGL2RenderingContext) {
-		this.level = level;
+	public constructor(openpkw: Openpkw, timeMap: TileMap, context: WebGL2RenderingContext) {
+		this.tileMap = timeMap;
 		this.context = context;
-		this.tiles = Tiles.getAll();
-		this.props = Props.getAll();
-		this.programs = Programs.getAll();
-
+		this.tiles = openpkw.tileRegistry.getAll();
+		this.props = openpkw.propRegistry.getAll();
+		this.sprites = openpkw.spriteRegistry.getAll();
+		this.programs = openpkw.programRegistry.getAll();
 		this.programMap = new Map<string, GLProgram>();
 		this.modelMap = new Map<string, GLVertexArray>();
 		this.modelTextureListMap = new Map<string, GLTexture[]>();
 		this.modelProgramMap = new Map<string, GLProgram>();
-
 		this.contextManager = new GLContextManager(context);
 		this.viewport = new Viewport(this.context.canvas.width, this.context.canvas.height);
 		this.projection = new Projection(this.viewport.getAspectRatio(), LevelRenderer.FOV, LevelRenderer.NEAR_DISTANCE, LevelRenderer.FAR_DISTANCE);
@@ -113,7 +111,7 @@ export default class LevelRenderer {
 		this.contextManager.setViewport(this.viewport.getWidth(), this.viewport.getHeight());
 		this.contextManager.clear(LevelRenderer.CLEAR_COLOR);
 		this.updatePrograms();
-		this.drawLevel();
+		this.drawMap();
 	}
 
 	private uploadModel(mesh: Mesh): GLVertexArray {
@@ -153,7 +151,11 @@ export default class LevelRenderer {
 	}
 
 	private uploadRenderables(): void {
-		const renderableList: Renderable[] = [...Array.from(this.tiles.values()), ...Array.from(this.props.values())];
+		const renderableList: RenderableResource[] = [
+			...Array.from(this.tiles.values()),
+			...Array.from(this.props.values()),
+			...Array.from(this.sprites.values())
+		];
 
 		for (const renderable of renderableList) {
 			const name: string = renderable.getName();
@@ -275,11 +277,22 @@ export default class LevelRenderer {
 		this.drawModel(propName, modelView);
 	}
 
-	private drawLevel(): void {
-		const map: MapDefinition = this.level.getMap();
+	private drawSprite(spriteName: string, xPos: number, yPos: number, zPos: number, frame: number): void {
+		const step: number = 0.25;
+		const modelXPos: number = (xPos - 0.5) * step;
+		const modelYPos: number = yPos * step;
+		const modelZPos: number = (zPos - 0.5) * step;
+		let modelView: number[] = translate(modelXPos, modelYPos, modelZPos);
+
+		this.drawModel(spriteName, modelView, frame);
+	}
+
+	private drawMap(): void {
+		const map: MapDefinition = this.tileMap.getMap();
 		const palette: MapDefinition.Palette = map.palette;
 		const terrain: MapDefinition.Terrain = map.terrain;
 		const propList: MapDefinition.Prop[] = map.props;
+		const entityList: LivingEntity[] = [Openpkw.getInstance().player as LivingEntity];
 
 		for (let y: number = 0; y < terrain.length; y++) {
 			const layer: string[][] = terrain[y];
@@ -316,6 +329,14 @@ export default class LevelRenderer {
 
 			this.drawProp(propName, xPos, yPos, zPos, rot);
 		}
+
+		for (const entity of entityList) {
+			const position: Vector3d = entity.getPosition();
+			const frame: number = entity.getSpriteTextureIndex();
+
+			this.drawSprite(entity.getSprite().getName(), position.getX(), position.getY(), position.getZ(), frame);
+		}
+
 	}
 
 }
