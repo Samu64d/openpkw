@@ -5,6 +5,8 @@
 import Nullable from "../common/Nullable.ts";
 import Supplier from "../common/Supplier.ts";
 import ArithmeticException from "../exception/ArithmeticException.ts";
+import Direction2d from "./geometry/Direction2d.ts";
+import MathHelper from "./MathHelper.ts";
 
 export default class Vector2d {
 
@@ -15,6 +17,29 @@ export default class Vector2d {
 	public static readonly ONE: Supplier<Vector2d> = (): Vector2d => {
 		return new Vector2d(1, 1);
 	};
+
+	public static readonly NORTH: Supplier<Vector2d> = (): Vector2d => {
+		return new Vector2d(0, 1);
+	};
+
+	public static readonly EAST: Supplier<Vector2d> = (): Vector2d => {
+		return new Vector2d(1, 0);
+	};
+
+	public static readonly SOUTH: Supplier<Vector2d> = (): Vector2d => {
+		return new Vector2d(0, -1);
+	};
+
+	public static readonly WEST: Supplier<Vector2d> = (): Vector2d => {
+		return new Vector2d(-1, 0);
+	};
+
+	public static lerp(vector0: Vector2d, vector1: Vector2d, t: number): Vector2d {
+		const x: number = MathHelper.lerp(vector0.x, vector1.x, t);
+		const y: number = MathHelper.lerp(vector0.y, vector1.y, t);
+
+		return new Vector2d(x, y);
+	}
 
 	private x: number;
 	private y: number;
@@ -109,6 +134,17 @@ export default class Vector2d {
 		return this.set(-this.x, -this.y);
 	}
 
+	public lerpWith(vector: Vector2d, t: number): Vector2d {
+		const x: number = MathHelper.lerp(this.x, vector.x, t);
+		const y: number = MathHelper.lerp(this.y, vector.y, t);
+
+		return this.set(x, y);
+	}
+
+	public offset(direction: Direction2d): Vector2d {
+		return this.addWith(Direction2d.getVector(direction));
+	}
+
 	public normalize(): Vector2d {
 		const length: number = this.getLength();
 
@@ -157,6 +193,10 @@ export default class Vector2d {
 
 	public equals(vector2d: Vector2d): boolean {
 		return this === vector2d || (this.x == vector2d.x && this.y == vector2d.y);
+	}
+
+	public toString(): string {
+		return "(" + this.x + ", " + this.y + ")";
 	}
 
 }

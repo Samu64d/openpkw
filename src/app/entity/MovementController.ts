@@ -5,25 +5,53 @@
 import Supplier from "../../engine/core/common/Supplier.ts";
 import KeyboardDriver from "../../engine/core/interop/KeyboardDriver.ts";
 import Record from "../../engine/core/reflection/decorators/Record.ts";
-import Entity from "./Entity.ts";
+import LivingEntity from "./LivingEntity.ts";
 
 class MovementController {
 
+	private static readonly ACTION_START_DELAY: number = 50;
+
 	private readonly keyboard: KeyboardDriver;
-	private readonly target: Entity;
+	private readonly target: LivingEntity;
 	private readonly configuration: MovementController.Configuration;
 
-	public constructor(keyboard: KeyboardDriver, target: Entity, configuration: MovementController.Configuration) {
+	public constructor(keyboard: KeyboardDriver, target: LivingEntity, configuration: MovementController.Configuration) {
 		this.keyboard = keyboard;
 		this.target = target;
 		this.configuration = configuration;
 	}
 
-	private update(time: number) {
-		if (this.keyboard.isKeyPressed(this.configuration.getUpKey()) == true) {
-			
-		}
+	public update(): void {
+		const moveNorthKey: string = this.configuration.getMoveNorthKey();
+		const moveEastKey: string = this.configuration.getMoveEastKey();
+		const moveSouthKey: string = this.configuration.getMoveSouthKey();
+		const moveWestKey: string = this.configuration.getMoveWestKey();
 
+		if (this.keyboard.isKeyPressed(moveNorthKey) == true) {
+			if (this.keyboard.getKeyPressDeltaTime(moveNorthKey) >= MovementController.ACTION_START_DELAY) {
+				this.target.stepNorth();
+			} else {
+				this.target.faceNorth();
+			}
+		} else if (this.keyboard.isKeyPressed(moveEastKey) == true) {
+			if (this.keyboard.getKeyPressDeltaTime(moveEastKey) >= MovementController.ACTION_START_DELAY) {
+				this.target.stepEast();
+			} else {
+				this.target.faceEast();
+			}
+		} else if (this.keyboard.isKeyPressed(this.configuration.getMoveSouthKey()) == true) {
+			if (this.keyboard.getKeyPressDeltaTime(moveSouthKey) >= MovementController.ACTION_START_DELAY) {
+				this.target.stepSouth();
+			} else {
+				this.target.stepSouth();
+			}
+		} else if (this.keyboard.isKeyPressed(this.configuration.getMoveWestKey()) == true) {
+			if (this.keyboard.getKeyPressDeltaTime(moveWestKey) >= MovementController.ACTION_START_DELAY) {
+				this.target.stepWest();
+			} else {
+				this.target.stepWest();
+			}
+		}
 	}
 
 }
@@ -33,44 +61,43 @@ namespace MovementController {
 	@Record()
 	export class Configuration {
 
-		public static readonly NUMPAD: Supplier<Configuration> = (): Configuration => {
+		public static readonly ARROWS: Supplier<Configuration> = (): Configuration => {
 			return new Configuration("ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft");
 		};
 
 		public static readonly WASD: Supplier<Configuration> = (): Configuration => {
-			return new Configuration("keyW", "keyD", "keyS", "keyA");
+			return new Configuration("KeyW", "KeyD", "KeyS", "KeyA");
 		};
 
-		private readonly upKey: string;
-		private readonly rightKey: string;
-		private readonly downKey: string;
-		private readonly leftKey: string;
+		private readonly moveNorthKey: string;
+		private readonly moveEastKey: string;
+		private readonly moveSouthKey: string;
+		private readonly moveWestKey: string;
 
-		public constructor(upKey: string, rightKey: string, downKey: string, leftKey: string) {
-			this.upKey = upKey;
-			this.rightKey = rightKey;
-			this.downKey = downKey;
-			this.leftKey = leftKey;
+		public constructor(moveNorthKey: string, moveEastKey: string, moveSouthKey: string, moveWestKey: string) {
+			this.moveNorthKey = moveNorthKey;
+			this.moveEastKey = moveEastKey;
+			this.moveSouthKey = moveSouthKey;
+			this.moveWestKey = moveWestKey;
 		}
 
-		public getUpKey(): string {
-			return this.upKey;
+		public getMoveNorthKey(): string {
+			return this.moveNorthKey;
 		}
 
-		public getRightKey(): string {
-			return this.rightKey;
+		public getMoveEastKey(): string {
+			return this.moveEastKey;
 		}
 
-		public getDownKey(): string {
-			return this.downKey;
+		public getMoveSouthKey(): string {
+			return this.moveSouthKey;
 		}
 
-		public getLeftKey(): string {
-			return this.leftKey;
+		public getMoveWestKey(): string {
+			return this.moveWestKey;
 		}
 
 	}
-
 
 }
 

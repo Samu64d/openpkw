@@ -91,19 +91,16 @@ export default class LevelRenderer {
 		this.projection.setAspectRatio(this.viewport.getAspectRatio());
 	}
 
-	public offsetCamera(x: number, y: number, z: number): void {
-		const position: Vector3d = this.camera.getPosition().add(x, y, z);
-		const target: Vector3d = this.camera.getTarget().add(x, y, z);
-
-		this.camera.lookAt(position, target);
-	}
-
 	public getDebugLines(): boolean {
 		return this.debugLines;
 	}
 
 	public setDebugLines(debugLines: boolean): void {
 		this.debugLines = debugLines;
+	}
+
+	public getCamera(): Camera {
+		return this.camera;
 	}
 
 	public draw(time: number): void {
@@ -182,7 +179,7 @@ export default class LevelRenderer {
 		shader.compile();
 
 		if (shader.getCompilationStatus() == GLShader.CompilationStatus.FAILED) {
-			throw new Exception(shader.getCompilationError() ?? "Failed to compile shader: unknow error");
+			throw new Exception(shader.getCompilationError() ?? "Failed to compile shader: unknown error");
 		}
 
 		return shader;
@@ -198,7 +195,7 @@ export default class LevelRenderer {
 		program.link();
 
 		if (program.getLinkingStatus() == GLProgram.LinkingStatus.FAILED) {
-			throw new Exception(program.getLinkingError() ?? "Failed to compile program: unknow error");
+			throw new Exception(program.getLinkingError() ?? "Failed to compile program: unknown error");
 		}
 
 		uploadedVertexShader.dispose();
@@ -331,10 +328,10 @@ export default class LevelRenderer {
 		}
 
 		for (const entity of entityList) {
-			const position: Vector3d = entity.getPosition();
+			const position: Vector3d = entity.getSpritePosition();
 			const frame: number = entity.getSpriteTextureIndex();
 
-			this.drawSprite(entity.getSprite().getName(), position.getX(), position.getY(), position.getZ(), frame);
+			this.drawSprite(entity.getSprite().getName(), position.getX() - 0.25, position.getY() + 0.15, position.getZ(), frame);
 		}
 
 	}

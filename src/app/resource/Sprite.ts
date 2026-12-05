@@ -2,6 +2,7 @@
 // Sprite.ts
 //
 
+import Nullable from "../../engine/core/common/Nullable.ts";
 import Supplier from "../../engine/core/common/Supplier.ts";
 import Image from "../../engine/core/resource/Image.ts";
 import Mesh from "../../engine/core/resource/Mesh.ts";
@@ -35,11 +36,15 @@ namespace Sprite {
 		private static readonly DEFAULT_ATLAS_ELEMENT_SIZE: number = 32;
 
 		protected atlasElementSize: number;
+		protected atlasIndexStart: Nullable<number>;
+		protected atlasIndexEnd: Nullable<number>;
 
 		public constructor() {
 			super(SpriteBuilder.GROUP_NAME);
 
 			this.atlasElementSize = SpriteBuilder.DEFAULT_ATLAS_ELEMENT_SIZE;
+			this.atlasIndexStart = null;
+			this.atlasIndexEnd = null;
 		}
 
 		public override withModel(modelName: string): this {
@@ -57,14 +62,21 @@ namespace Sprite {
 			const model: Mesh = Mesh.PLANE(0.35, 0.35);
 			const texture: Image = ResourceFile.loadTexture(this.textureName, this.groupName);
 			const spritesheetSlicer: SpritesheetImageSlicer = new SpritesheetImageSlicer(this.atlasElementSize, SpritesheetImageSlicer.LayoutOrder.ROW_MAJOR);
-			const textureList: Image[] = spritesheetSlicer.slice(texture);
+			let textureList: Image[] = spritesheetSlicer.slice(texture);
+
+			if (this.atlasIndexStart != null && this.atlasIndexEnd != null) {
+				textureList = textureList.slice(this.atlasIndexStart, this.atlasIndexEnd + 1);
+			}
+
 			const programName: string = this.programName ?? SpriteBuilder.DEFAULT_PROGRAM_NAME;
 
 			return new Sprite(this.name, model, textureList, programName);
 		}
 
-		public withTextureAtlasing(atlasElementSize: number): this {
-			this.atlasElementSize = atlasElementSize;
+		public withTextureAtlasing(elementSize: number, indexStart: Nullable<number> = null, indexEnd: Nullable<number> = null): this {
+			this.atlasElementSize = elementSize;
+			this.atlasIndexStart = indexStart;
+			this.atlasIndexEnd = indexEnd;
 			return this;
 		}
 

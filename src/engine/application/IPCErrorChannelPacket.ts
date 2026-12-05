@@ -20,8 +20,8 @@ namespace IPCErrorChannelPacket {
 		}
 
 		return {
-			errorName: "Unknow",
-			errorMessage: "Unknow error"
+			errorName: "Unknown",
+			errorMessage: "Unknown error"
 		};
 	};
 

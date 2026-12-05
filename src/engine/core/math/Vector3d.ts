@@ -5,6 +5,8 @@
 import Nullable from "../common/Nullable.ts";
 import Supplier from "../common/Supplier.ts";
 import ArithmeticException from "../exception/ArithmeticException.ts";
+import Direction3d from "./geometry/Direction3d.ts";
+import MathHelper from "./MathHelper.ts";
 
 export default class Vector3d {
 
@@ -14,6 +16,30 @@ export default class Vector3d {
 
 	public static readonly ONE: Supplier<Vector3d> = (): Vector3d => {
 		return new Vector3d(1, 1, 1);
+	};
+
+	public static readonly NORTH: Supplier<Vector3d> = (): Vector3d => {
+		return new Vector3d(0, 0, 1);
+	};
+
+	public static readonly EAST: Supplier<Vector3d> = (): Vector3d => {
+		return new Vector3d(1, 0, 0);
+	};
+
+	public static readonly SOUTH: Supplier<Vector3d> = (): Vector3d => {
+		return new Vector3d(0, 0, -1);
+	};
+
+	public static readonly WEST: Supplier<Vector3d> = (): Vector3d => {
+		return new Vector3d(-1, 0, 0);
+	};
+
+	public static readonly UP: Supplier<Vector3d> = (): Vector3d => {
+		return new Vector3d(0, 1, 0);
+	};
+
+	public static readonly DOWN: Supplier<Vector3d> = (): Vector3d => {
+		return new Vector3d(0, -1, 0);
 	};
 
 	private x: number;
@@ -132,6 +158,18 @@ export default class Vector3d {
 		return this.set(-this.x, -this.y, -this.z);
 	}
 
+	public lerpWith(vector: Vector3d, t: number): Vector3d {
+		const x: number = MathHelper.lerp(this.x, vector.x, t);
+		const y: number = MathHelper.lerp(this.y, vector.y, t);
+		const z: number = MathHelper.lerp(this.z, vector.z, t);
+
+		return this.set(x, y, z);
+	}
+
+	public offset(direction: Direction3d): Vector3d {
+		return this.addWith(Direction3d.getVector(direction));
+	}
+
 	public normalize(): Vector3d {
 		const length: number = this.getLength();
 
@@ -186,6 +224,10 @@ export default class Vector3d {
 
 	public equals(vector3d: Vector3d): boolean {
 		return this === vector3d || (this.x == vector3d.x && this.y == vector3d.y && this.z == vector3d.z);
+	}
+
+	public toString(): string {
+		return "(" + this.x + ", " + this.y + ", " + this.z + ")";
 	}
 
 }

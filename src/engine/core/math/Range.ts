@@ -61,4 +61,8 @@ export default class Range {
 		return this === range || (this.min == range.min && this.max == range.max);
 	}
 
+	public toString(): string {
+		return "[" + this.min + ", " + this.max + "]";
+	}
+
 }

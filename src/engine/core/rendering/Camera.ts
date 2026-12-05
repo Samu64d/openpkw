@@ -6,24 +6,24 @@ import Vector3d from "../math/Vector3d.ts";
 
 export default class Camera {
 
-	private static readonly UP: Vector3d = new Vector3d(0, 1, 0);
-
 	private readonly position: Vector3d;
-	private readonly target: Vector3d;
+	private readonly targetPosition: Vector3d;
 	private readonly xAxis: Vector3d;
 	private readonly yAxis: Vector3d;
 	private readonly zAxis: Vector3d;
+	private readonly upDirection: Vector3d;
 	private readonly matrix: number[];
-	private updated: boolean;
+	private matrixValid: boolean;
 
 	public constructor(position: Vector3d = Vector3d.ZERO()) {
 		this.position = position;
-		this.target = new Vector3d();
+		this.targetPosition = new Vector3d();
 		this.xAxis = new Vector3d();
 		this.yAxis = new Vector3d();
 		this.zAxis = new Vector3d();
+		this.upDirection = Vector3d.UP();
 		this.matrix = new Array<number>(16);
-		this.updated = false;
+		this.matrixValid = false;
 		this.updateMatrix();
 	}
 
@@ -36,23 +36,23 @@ export default class Camera {
 		this.invalidate();
 	}
 
-	public getTarget(): Vector3d {
-		return this.target;
+	public getTargetPosition(): Vector3d {
+		return this.targetPosition;
 	}
 
-	public setTarget(target: Vector3d): void {
-		this.target.setWith(target);
+	public setTargetPosition(targetPosition: Vector3d): void {
+		this.targetPosition.setWith(targetPosition);
 		this.invalidate();
 	}
 
-	public lookAt(position: Vector3d, target: Vector3d): void {
+	public lookAt(position: Vector3d, targetPosition: Vector3d): void {
 		this.position.setWith(position);
-		this.target.setWith(target);
+		this.targetPosition.setWith(targetPosition);
 		this.invalidate();
 	}
 
 	public getMatrix(): readonly number[] {
-		if (this.updated == false) {
+		if (this.matrixValid == false) {
 			this.updateMatrix();
 		}
 
@@ -60,8 +60,8 @@ export default class Camera {
 	}
 
 	private updateMatrix(): void {
-		this.zAxis.setWith(this.position).subWith(this.target).normalize();
-		this.xAxis.setWith(Camera.UP).cross(this.zAxis).normalize();
+		this.zAxis.setWith(this.position).subWith(this.targetPosition).normalize();
+		this.xAxis.setWith(this.upDirection).cross(this.zAxis).normalize();
 		this.yAxis.setWith(this.zAxis).cross(this.xAxis).normalize();
 
 		this.matrix[0] = this.xAxis.getX();
@@ -81,11 +81,11 @@ export default class Camera {
 		this.matrix[14] = -this.zAxis.dot(this.position);
 		this.matrix[15] = 1.0;
 
-		this.updated = true;
+		this.matrixValid = true;
 	}
 
 	private invalidate(): void {
-		this.updated = false;
+		this.matrixValid = false;
 	}
 
 }

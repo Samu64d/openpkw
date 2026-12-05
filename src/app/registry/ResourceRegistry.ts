@@ -13,7 +13,7 @@ export default abstract class ResourceRegistry<T extends Resource> {
 		this.map = new Map<string, T>();
 	}
 
-	public registry<K extends Resource.Builder>(builder: K): void {
+	public registry<K extends Resource.ResourceBuilder<T>>(builder: K): void {
 		const resource: T = builder.build();
 		const name: string = resource.getName();
 
@@ -26,7 +26,7 @@ export default abstract class ResourceRegistry<T extends Resource> {
 
 	public get(name: string): T {
 		if (this.map.has(name) == false) {
-			throw new Exception("Unknown resource name");
+			throw new Exception("Unknown resource name: " + name);
 		}
 
 		return this.map.get(name) as T;
