@@ -9,7 +9,7 @@ export default class FPSCounter {
 
 	private static readonly ONE_SECOND: number = 1000;
 
-	private static readonly SMOOTH_AVERAGE_FACTOR: number = 0.1;
+	private static readonly SMOOTH_AVERAGE_FACTOR: number = 0.8;
 
 	private readonly time: TimeProvider;
 	private lastUpdateTime: number;
