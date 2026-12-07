@@ -11,7 +11,7 @@ class BrowserFPSCounter implements Disposable.Target {
 
 	private static readonly ELEMENT_TAG: "p" = "p";
 
-	private static readonly ELEMENT_STYLE: string = "position: absolute; z-index: 1000; top: 0px; left: 0px; margin: 10px; font-size: 18px; font-family: Segoe UI; color: #000000;";
+	private static readonly ELEMENT_STYLE: string = "position: absolute; z-index: 1000; top: 0px; left: 0px; margin: 10px; font-size: 16px; font-family: Segoe UI; color: #000000;";
 
 	private readonly application: BrowserApplication;
 	private mode: BrowserFPSCounter.MeasurementMode;

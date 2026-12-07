@@ -5,7 +5,6 @@
 import Nullable from "../common/Nullable.ts";
 import Supplier from "../common/Supplier.ts";
 import ArithmeticException from "../exception/ArithmeticException.ts";
-import Direction3d from "./geometry/Direction3d.ts";
 import MathHelper from "./MathHelper.ts";
 
 export default class Vector3d {
@@ -164,10 +163,6 @@ export default class Vector3d {
 		const z: number = MathHelper.lerp(this.z, vector.z, t);
 
 		return this.set(x, y, z);
-	}
-
-	public offset(direction: Direction3d): Vector3d {
-		return this.addWith(Direction3d.getVector(direction));
 	}
 
 	public normalize(): Vector3d {

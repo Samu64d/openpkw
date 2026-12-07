@@ -5,7 +5,6 @@
 import Nullable from "../common/Nullable.ts";
 import Supplier from "../common/Supplier.ts";
 import ArithmeticException from "../exception/ArithmeticException.ts";
-import Direction2d from "./geometry/Direction2d.ts";
 import MathHelper from "./MathHelper.ts";
 
 export default class Vector2d {
@@ -139,10 +138,6 @@ export default class Vector2d {
 		const y: number = MathHelper.lerp(this.y, vector.y, t);
 
 		return this.set(x, y);
-	}
-
-	public offset(direction: Direction2d): Vector2d {
-		return this.addWith(Direction2d.getVector(direction));
 	}
 
 	public normalize(): Vector2d {
