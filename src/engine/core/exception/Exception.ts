@@ -3,8 +3,18 @@
 //
 
 import Nullable from "../common/Nullable.ts";
+import V8StackTrace from "../../platform/V8/V8StackTrace.ts";
+import CustomStackTraceFormatter from "./CustomStackTraceFormatter.ts";
 
 export default class Exception extends Error {
+
+	private static readonly STACK_TRACE_FORMATTER: CustomStackTraceFormatter = new CustomStackTraceFormatter(true);
+
+	static {
+		V8StackTrace.setPrepareFunction((error: Error, callSiteList: NodeJS.CallSite[]) => {
+			return Exception.STACK_TRACE_FORMATTER.format(error, callSiteList);
+		});
+	}
 
 	public static readonly NAME: string = "Exception";
 
@@ -27,6 +37,7 @@ export default class Exception extends Error {
 	public constructor(message: string, maybeError: Nullable<unknown> = null) {
 		super(Exception.buildFullMessage(message, maybeError));
 
+		V8StackTrace.capture(this, Exception);
 		this.name = Exception.NAME;
 	}
 

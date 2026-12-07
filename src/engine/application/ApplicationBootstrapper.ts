@@ -125,16 +125,16 @@ export default abstract class ApplicationBootstrapper implements Disposable.Targ
 
 		this.hasErrors = true;
 
-		const errorDescription: string = packet.errorName + ": " + packet.errorMessage;
+		const message: string = packet.errorName + ": " + packet.errorMessage + " \nStack trace -->\n" + packet.stackTrace;
 
 		if (this.mainWindow != null) {
 			if (this.mainWebContentsView != null) {
 				this.mainWebContentsView.unload();
 			}
 
-			this.electronDialog.showMessageBox(this.mainWindow, ElectronDialog.Type.ERROR, errorDescription);
+			this.electronDialog.showMessageBox(this.mainWindow, ElectronDialog.Type.ERROR, message);
 		} else {
-			console.error("Critical startup error: ", errorDescription);
+			console.error("Critical startup error: ", message);
 		}
 
 		this.exit();
