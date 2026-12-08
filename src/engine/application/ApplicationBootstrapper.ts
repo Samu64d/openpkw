@@ -125,7 +125,7 @@ export default abstract class ApplicationBootstrapper implements Disposable.Targ
 
 		this.hasErrors = true;
 
-		const message: string = packet.errorName + ": " + packet.errorMessage + " \nStack trace ->\n" + packet.stackTrace;
+		const message: string = packet.errorName + ": " + packet.errorMessage + " \n Stack trace ->\n" + packet.stackTrace;
 
 		if (this.mainWindow != null) {
 			if (this.mainWebContentsView != null) {

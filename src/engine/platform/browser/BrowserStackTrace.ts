@@ -1,8 +1,8 @@
 //
-// V8StackTrace.ts
+// BrowserStackTrace.ts
 //
 
-export default class V8StackTrace {
+export default class BrowserStackTrace {
 
 	public static capture(target: Object, constructorOpt: Function | undefined): void {
 		Error.captureStackTrace(target, constructorOpt);

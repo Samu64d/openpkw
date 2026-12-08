@@ -2,8 +2,8 @@
 // CustomStackTraceFormatter.ts
 //
 
-import Nullable from "../common/Nullable.ts";
-import StringHelper from "../util/StringHelper.ts";
+import Nullable from "../core/common/Nullable.ts";
+import StringHelper from "../core/util/StringHelper.ts";
 
 export default class CustomStackTraceFormatter {
 
@@ -15,7 +15,7 @@ export default class CustomStackTraceFormatter {
 
 	private static readonly CONSTRUCTOR_PLACEHOLDER: string = "constructor";
 
-	private static readonly CALL_SITE_INCIPIT: string = " at";
+	private static readonly CALL_SITE_INCIPIT: string = "  at";
 
 	private static readonly TYPE_NAME_METHOD_NAME_SEPARATOR: string = "::";
 

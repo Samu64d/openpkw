@@ -5,10 +5,12 @@
 import TimeProvider from "../core/time/TimeProvider.ts";
 import EventRegistrationTracker from "../core/event/EventRegistrationTracker.ts";
 import Disposable from "../core/reflection/decorators/Disposable.ts";
+import ElectronIPC from "../platform/electron/ElectronIPC.ts";
 import BrowserWindow from "../platform/browser/BrowserWindow.ts";
 import BrowserDocument from "../platform/browser/BrowserDocument.ts";
-import ElectronIPC from "../platform/electron/ElectronIPC.ts";
+import BrowserStackTrace from "../platform/browser/BrowserStackTrace.ts";
 import IPCErrorChannel from "./IPCErrorChannel.ts";
+import CustomStackTraceFormatter from "./CustomStackTraceFormatter.ts";
 import Application from "./Application.ts";
 
 @Disposable()
@@ -27,6 +29,8 @@ export default abstract class BrowserApplication extends Application implements 
 			</html>
 		`;
 	}
+
+	private static readonly STACK_TRACE_FORMATTER: CustomStackTraceFormatter = new CustomStackTraceFormatter(true, false, true);
 
 	protected readonly ipcErrorChannel: IPCErrorChannel;
 	protected readonly browserWindow: BrowserWindow;
@@ -101,6 +105,13 @@ export default abstract class BrowserApplication extends Application implements 
 		this.browserWindowEvents.add("load", this.onLoadListener.bind(this));
 		this.browserWindowEvents.add("resize", this.onResizeListener.bind(this));
 		this.browserWindowEvents.add("error", this.onErrorListener.bind(this));
+	}
+
+
+	static {
+		BrowserStackTrace.setPrepareFunction((error: Error, callSiteList: NodeJS.CallSite[]) => {
+			return BrowserApplication.STACK_TRACE_FORMATTER.format(error, callSiteList);
+		});
 	}
 
 }

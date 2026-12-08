@@ -121,7 +121,7 @@ export default class Openpkw extends CanvasApplication {
 			return;
 		}
 
-		const message: string = e.name + ": " + e.message + " \nStack trace ->\n" + e.stack;
+		const message: string = e.name + ": " + e.message + " \n Stack trace ->\n" + e.stack;
 
 		this.logger.critical(message);
 	}
