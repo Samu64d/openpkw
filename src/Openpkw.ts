@@ -117,6 +117,13 @@ export default class Openpkw extends CanvasApplication {
 	}
 
 	public override onError(e: unknown): void {
+		if ((e instanceof Error) == false) {
+			return;
+		}
+
+		const message: string = e.name + ": " + e.message + " \nStack trace ->\n" + e.stack;
+
+		this.logger.critical(message);
 	}
 
 	public override dispose(): void {
