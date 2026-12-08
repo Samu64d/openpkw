@@ -8,7 +8,7 @@ import CustomStackTraceFormatter from "./CustomStackTraceFormatter.ts";
 
 export default class Exception extends Error {
 
-	private static readonly STACK_TRACE_FORMATTER: CustomStackTraceFormatter = new CustomStackTraceFormatter(true);
+	private static readonly STACK_TRACE_FORMATTER: CustomStackTraceFormatter = new CustomStackTraceFormatter(true, false, true);
 
 	static {
 		V8StackTrace.setPrepareFunction((error: Error, callSiteList: NodeJS.CallSite[]) => {
