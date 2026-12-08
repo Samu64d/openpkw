@@ -61,7 +61,7 @@ class BrowserKeyboardDriver extends KeyboardDriver implements Disposable.Target 
 			return -1;
 		}
 
-		return performance.now() - keyStats.getLastReleaseTime();
+		return performance.now() - keyStats.getLastPressTime();
 	}
 
 	public override dispose(): void {
