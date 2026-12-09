@@ -47,6 +47,26 @@ export default class SpriteRegistry extends ResourceRegistry<Sprite> {
 		.withTexture("player_walk")
 		.withTextureAtlasing(32, 9, 11);
 
+	public static readonly PLAYER_RUN_NORTH: Sprite.SpriteBuilder = Sprite.BUILDER()
+		.withName("player_run_north")
+		.withTexture("player_run")
+		.withTextureAtlasing(32, 0, 2);
+
+	public static readonly PLAYER_RUN_EAST: Sprite.SpriteBuilder = Sprite.BUILDER()
+		.withName("player_run_east")
+		.withTexture("player_run")
+		.withTextureAtlasing(32, 3, 5);
+
+	public static readonly PLAYER_RUN_SOUTH: Sprite.SpriteBuilder = Sprite.BUILDER()
+		.withName("player_run_south")
+		.withTexture("player_run")
+		.withTextureAtlasing(32, 6, 8);
+
+	public static readonly PLAYER_RUN_WEST: Sprite.SpriteBuilder = Sprite.BUILDER()
+		.withName("player_run_west")
+		.withTexture("player_run")
+		.withTextureAtlasing(32, 9, 11);
+
 	public static registryAll(spriteRegistry: SpriteRegistry): void {
 		spriteRegistry.registry(SpriteRegistry.PLAYER_STAND_NORTH);
 		spriteRegistry.registry(SpriteRegistry.PLAYER_STAND_EAST);
@@ -56,6 +76,10 @@ export default class SpriteRegistry extends ResourceRegistry<Sprite> {
 		spriteRegistry.registry(SpriteRegistry.PLAYER_WALK_EAST);
 		spriteRegistry.registry(SpriteRegistry.PLAYER_WALK_SOUTH);
 		spriteRegistry.registry(SpriteRegistry.PLAYER_WALK_WEST);
+		spriteRegistry.registry(SpriteRegistry.PLAYER_RUN_NORTH);
+		spriteRegistry.registry(SpriteRegistry.PLAYER_RUN_EAST);
+		spriteRegistry.registry(SpriteRegistry.PLAYER_RUN_SOUTH);
+		spriteRegistry.registry(SpriteRegistry.PLAYER_RUN_WEST);
 	}
 
 	public constructor() {

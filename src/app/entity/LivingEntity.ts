@@ -2,107 +2,67 @@
 // LivingEntity.ts
 //
 
-import Vector3d from "../../engine/core/math/Vector3d.ts";
+import Nullable from "../../engine/core/common/Nullable.ts";
 import Direction2d from "../../engine/core/math/geometry/Direction2d.ts";
-import Direction3d from "../../engine/core/math/geometry/Direction3d.ts";
 import TimeProvider from "../../engine/core/time/TimeProvider.ts";
 import FrameAnimation from "../../engine/core/animation/FrameAnimation.ts";
 import Sprite from "../resource/Sprite.ts";
 import SpriteRegistry from "../registry/SpriteRegistry.ts";
-import Action from "./Action.ts";
+import Action from "./action/Action.ts";
+import ActionCommand from "./action/ActionCommand.ts";
+import ActionCommandQueue from "./action/ActionCommandQueue.ts";
+import ActionCommandDispatcher from "./action/ActionCommandDispatcher.ts";
+import ActionExecutor from "./action/ActionExecutor.ts";
 import Entity from "./Entity.ts";
 
 export default class LivingEntity extends Entity {
 
-	private static readonly SPRITE_ANIMATION_FRAME_TIME: number = 100;
+	public static readonly WALK_STEP_TIME: number = 400;
 
-	private static readonly STEP_TIME: number = 300;
+	public static readonly RUN_STEP_TIME: number = 250;
 
+	private static readonly SPRITE_ANIMATION_FRAME_TIME: number = 150;
+
+	private queuedActions: ActionCommandQueue;
+	private actionDispather: ActionCommandDispatcher;
 	private readonly spriteList: SpriteRegistry;
 	private readonly spriteBaseName: string;
-	private readonly spritePosition: Vector3d;
 	private spriteAnimation: FrameAnimation;
-	private currentAction: Action;
-	private readonly currentActionOrigin: Vector3d;
-	private readonly currentActionTarget: Vector3d;
-	private currentActionDirection: Direction2d;
-	private currentActionStartTime: number;
 
 	public constructor(spriteList: SpriteRegistry, spriteBaseName: string) {
 		super();
 
+		this.queuedActions = new ActionCommandQueue();
+		this.actionDispather = new ActionCommandDispatcher(this, this.queuedActions);
 		this.spriteList = spriteList;
 		this.spriteBaseName = spriteBaseName;
-		this.spritePosition = this.position.clone()
 		this.spriteAnimation = new FrameAnimation(1, LivingEntity.SPRITE_ANIMATION_FRAME_TIME);
-		this.currentAction = Action.STAND;
-		this.currentActionOrigin = this.position.clone();
-		this.currentActionTarget = this.currentActionOrigin.clone();
-		this.currentActionDirection = Direction2d.SOUTH;
-		this.currentActionStartTime = -1;
 	}
 
-	public getSprite(): Sprite {
-		const actionName: string = Action.toString(this.currentAction);
-		const directionName: string = Direction2d.toString(this.currentActionDirection);
+	public override update(time: TimeProvider): void {
+		this.actionDispather.update(time);
 
-		return this.spriteList.get(this.spriteBaseName + "_" + actionName + "_" + directionName);
-	}
-
-	public getSpritePosition(): Vector3d {
-		return this.spritePosition;
-	}
-
-	public getSpriteTextureIndex(): number {
-		return this.spriteAnimation.getCurrentFrame();
-	}
-
-	public getCurrentAction(): Action {
-		return this.currentAction;
-	}
-
-	public setCurrentAction(action: Action): void {
-		this.currentAction = action;
-	}
-
-	public update(time: TimeProvider): void {
-		if (this.currentAction == Action.STAND) {
-			return;
+		if (this.getCurrentAction() == Action.NONE) {
+			this.spriteAnimation.setFrameCount(1);
+		} else {
+			this.spriteAnimation.setFrameCount(3);
 		}
 
 		this.spriteAnimation.update(time);
-
-		if (this.currentActionStartTime == -1) {
-			this.currentActionStartTime = time.now();
-		}
-
-		const elapsedTime: number = time.now() - this.currentActionStartTime;
-		const progressFactor: number = elapsedTime / LivingEntity.STEP_TIME;
-
-		if (progressFactor >= 1.0) {
-			this.spritePosition.setWith(this.position);
-			this.endAction();
-			return;
-		}
-
-		this.spritePosition.setWith(this.currentActionOrigin).lerpWith(this.currentActionTarget, progressFactor);
 	}
 
-	public move(direction: Direction2d, stepCount: number): void {
-		if (this.currentAction != Action.STAND) {
-			return;
+	public getCurrentAction(): Action {
+		const actionExecutor: Nullable<ActionExecutor> = this.actionDispather.getCurrentHandler();
+
+		if (actionExecutor == null) {
+			return Action.NONE;
 		}
 
-		this.startAction(direction);
-		this.position.setWith(this.currentActionTarget);
+		return actionExecutor.getCommand().getAction();
 	}
 
 	public face(direction: Direction2d): void {
-		if (this.currentAction != Action.STAND) {
-			return;
-		}
-
-		this.direction = direction;
+		this.enqueueDeferredAction(Action.FACE, direction, 0, 0);
 	}
 
 	public faceNorth(): void {
@@ -121,46 +81,70 @@ export default class LivingEntity extends Entity {
 		this.face(Direction2d.WEST);
 	}
 
-	public step(direction: Direction2d): void {
-		this.move(direction, 1);
+	public walk(direction: Direction2d, stepCount: number): void {
+		this.enqueueDeferredAction(Action.WALK, direction, stepCount, LivingEntity.WALK_STEP_TIME);
 	}
 
-	public stepNorth(): void {
-		this.move(Direction2d.NORTH, 1);
+	public stepWalk(direction: Direction2d): void {
+		this.walk(direction, 1);
 	}
 
-	public stepEast(): void {
-		this.move(Direction2d.EAST, 1);
+	public stepWalkNorth(): void {
+		this.walk(Direction2d.NORTH, 1);
 	}
 
-	public stepSouth(): void {
-		this.move(Direction2d.SOUTH, 1);
+	public stepWalkEast(): void {
+		this.walk(Direction2d.EAST, 1);
 	}
 
-	public stepWest(): void {
-		this.move(Direction2d.WEST, 1);
+	public stepWalkSouth(): void {
+		this.walk(Direction2d.SOUTH, 1);
 	}
 
-	private startAction(direction: Direction2d): void {
-		this.currentAction = Action.WALK;
-		this.currentActionOrigin.setWith(this.position);
-		this.direction = direction;
-		this.currentActionDirection = direction;
-
-		const offsetPosition: Vector3d = Direction3d.getVector(Direction2d.get3d(this.currentActionDirection)).negateZ();
-
-		this.currentActionTarget.setWith(this.currentActionOrigin).addWith(offsetPosition);
-		this.currentActionStartTime = -1;
-		this.spriteAnimation = new FrameAnimation(3, LivingEntity.SPRITE_ANIMATION_FRAME_TIME);
+	public stepWalkWest(): void {
+		this.walk(Direction2d.WEST, 1);
 	}
 
-	private endAction(): void {
-		this.currentAction = Action.STAND;
-		this.currentActionOrigin.setWith(this.position);
-		this.currentActionDirection = this.direction;
-		this.currentActionTarget.setWith(this.position);
-		this.currentActionStartTime = -1;
-		this.spriteAnimation = new FrameAnimation(1, LivingEntity.SPRITE_ANIMATION_FRAME_TIME);
+	public run(direction: Direction2d, stepCount: number): void {
+		this.enqueueDeferredAction(Action.RUN, direction, stepCount, LivingEntity.RUN_STEP_TIME);
+	}
+
+	public stepRun(direction: Direction2d): void {
+		this.run(direction, 1);
+	}
+
+	public stepRunNorth(): void {
+		this.run(Direction2d.NORTH, 1);
+	}
+
+	public stepRunEast(): void {
+		this.run(Direction2d.EAST, 1);
+	}
+
+	public stepRunSouth(): void {
+		this.run(Direction2d.SOUTH, 1);
+	}
+
+	public stepRunWest(): void {
+		this.run(Direction2d.WEST, 1);
+	}
+
+	public getSprite(): Sprite {
+		const action: Action = this.getCurrentAction();
+		const actionName: string = (action == Action.NONE || action == Action.FACE) ? "stand" : Action.toString(action);
+		const directionName: string = Direction2d.toString(this.getDirection());
+
+		return this.spriteList.get(this.spriteBaseName + "_" + actionName + "_" + directionName);
+	}
+
+	public getSpriteTextureIndex(): number {
+		return this.spriteAnimation.getCurrentFrame();
+	}
+
+	private enqueueDeferredAction(action: Action, direction: Direction2d, stepCount: number, stepTime: number): void {
+		const actionCommand: ActionCommand = new ActionCommand(action, direction, stepCount, stepTime);
+
+		this.queuedActions.push(actionCommand);
 	}
 
 }

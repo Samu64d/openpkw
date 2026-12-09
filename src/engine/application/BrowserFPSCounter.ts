@@ -78,7 +78,7 @@ class BrowserFPSCounter implements Disposable.Target {
 
 namespace BrowserFPSCounter {
 
-	export enum MeasurementMode {
+	export const enum MeasurementMode {
 		LAST_VALUE,
 		AVERAGE
 	}

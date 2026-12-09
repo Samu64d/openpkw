@@ -53,7 +53,7 @@ class SpritesheetImageSlicer {
 
 namespace SpritesheetImageSlicer {
 
-	export enum LayoutOrder {
+	export const enum LayoutOrder {
 		ROW_MAJOR,
 		COLUMN_MAJOR
 	}

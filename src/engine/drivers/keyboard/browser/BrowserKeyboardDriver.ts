@@ -11,7 +11,7 @@ import BrowserWindow from "../../../platform/browser/BrowserWindow.ts";
 @Disposable()
 class BrowserKeyboardDriver extends KeyboardDriver implements Disposable.Target {
 
-	private static readonly KEY_LIST: string[] = ["KeyW", "KeyP", "KeyA", "KeyS", "KeyD", "ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "BracketRight", "Slash"];
+	private static readonly KEY_LIST: string[] = ["KeyW", "KeyP", "KeyA", "KeyS", "KeyD", "ShiftLeft", "ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown"];
 
 	private readonly browserWindow: BrowserWindow;
 	private readonly browserWindowEvents: EventRegistrationTracker<WindowEventMap>;
@@ -129,7 +129,7 @@ class BrowserKeyboardDriver extends KeyboardDriver implements Disposable.Target 
 
 namespace BrowserKeyboardDriver {
 
-	export enum KeyState {
+	export const enum KeyState {
 		RELEASED,
 		PRESSED
 	}

@@ -7,8 +7,8 @@ import ArgumentOutOfRangeException from "../exception/ArgumentOutOfRangeExceptio
 
 class FrameAnimation {
 
-	private readonly frameCount: number;
-	private readonly frameTime: number;
+	private frameCount: number;
+	private frameTime: number;
 	private state: FrameAnimation.State;
 	private currentFrame: number;
 	private speed: number;
@@ -30,8 +30,30 @@ class FrameAnimation {
 		return this.frameCount;
 	}
 
+	public setFrameCount(frameCount: number): void {
+		ArgumentOutOfRangeException.throwIfLessThan(frameCount, 1, "frameCount");
+
+		if (frameCount == this.frameCount) {
+			return;
+		}
+
+		this.frameCount = frameCount;
+		this.reset();
+	}
+
 	public getFrameTime(): number {
 		return this.frameTime;
+	}
+
+	public setFrameTime(frameTime: number): void {
+		ArgumentOutOfRangeException.throwIfLessThan(frameTime, 1, "frameTime");
+
+		if (frameTime == this.frameTime) {
+			return;
+		}
+
+		this.frameTime = frameTime;
+		this.reset();
 	}
 
 	public getCurrentFrame(): number {
@@ -87,7 +109,7 @@ class FrameAnimation {
 		this.state = FrameAnimation.State.PAUSED;
 	}
 
-	public rewind(): void {
+	public reset(): void {
 		this.currentFrame = 0;
 		this.lastCurrentFrameTime = -1;
 	}

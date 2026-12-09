@@ -250,7 +250,6 @@ export default class LevelRenderer {
 		const modelYPos: number = tileYPos * step;
 		const modelZPos: number = tileZPos * step;
 		let modelView: number[] = translate(modelXPos, modelYPos, modelZPos);
-
 		const textureIndex: number = tileName == "grass" ? (MathHelper.mod(tileZPos, 4) * 4) + MathHelper.mod(tileXPos, 4) : 0;
 
 		if (rotation != 0) {
@@ -274,22 +273,20 @@ export default class LevelRenderer {
 		this.drawModel(propName, modelView);
 	}
 
-	private drawSprite(spriteName: string, xPos: number, yPos: number, zPos: number, frame: number): void {
+	private drawSprite(spriteName: string, xPos: number, yPos: number, zPos: number, frameIndex: number = 0): void {
 		const step: number = 0.25;
-		const modelXPos: number = (xPos - 0.5) * step;
-		const modelYPos: number = yPos * step;
-		const modelZPos: number = (zPos - 0.5) * step;
+		const modelXPos: number = (xPos - step) * step;
+		const modelYPos: number = yPos * step + 0.15;
+		const modelZPos: number = (zPos - step) * step;
 		let modelView: number[] = translate(modelXPos, modelYPos, modelZPos);
 
-		this.drawModel(spriteName, modelView, frame);
+		this.drawModel(spriteName, modelView, frameIndex);
 	}
 
 	private drawMap(): void {
 		const map: MapDefinition = this.tileMap.getMap();
 		const palette: MapDefinition.Palette = map.palette;
 		const terrain: MapDefinition.Terrain = map.terrain;
-		const propList: MapDefinition.Prop[] = map.props;
-		const entityList: LivingEntity[] = [Openpkw.getInstance().player as LivingEntity];
 
 		for (let y: number = 0; y < terrain.length; y++) {
 			const layer: string[][] = terrain[y];
@@ -317,6 +314,8 @@ export default class LevelRenderer {
 			}
 		}
 
+		const propList: MapDefinition.Prop[] = map.props;
+
 		for (const prop of propList) {
 			const propName: string = prop.name;
 			const xPos: number = prop.pos[0];
@@ -327,13 +326,18 @@ export default class LevelRenderer {
 			this.drawProp(propName, xPos, yPos, zPos, rot);
 		}
 
+		const entityList: LivingEntity[] = [Openpkw.getInstance().player as LivingEntity];
+
 		for (const entity of entityList) {
-			const position: Vector3d = entity.getSpritePosition();
-			const frame: number = entity.getSpriteTextureIndex();
+			const spriteName: string = entity.getSprite().getName();
+			const position: Vector3d = entity.getPosition();
+			const xPos: number = position.getX();
+			const yPos: number = position.getY();
+			const zPos: number = position.getZ();
+			const frameIndex: number = entity.getSpriteTextureIndex();
 
-			this.drawSprite(entity.getSprite().getName(), position.getX() - 0.25, position.getY() + 0.15, position.getZ(), frame);
+			this.drawSprite(spriteName, xPos, yPos, zPos, frameIndex);
 		}
-
 	}
 
 }

@@ -32,7 +32,7 @@ class ElectronDialog {
 
 namespace ElectronDialog {
 
-	export enum Type {
+	export const enum Type {
 		NONE = "none",
 		INFO = "info",
 		QUESTION = "question",

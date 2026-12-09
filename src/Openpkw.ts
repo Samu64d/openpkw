@@ -93,8 +93,7 @@ export default class Openpkw extends CanvasApplication {
 		this.fpsCounter.appendToBody();
 
 		this.player = new LivingEntity(this.spriteRegistry, "player");
-		this.player.getPosition().set(10, 0, 6);
-		this.player.getSpritePosition().set(10, 0, 6);
+		this.player.getPosition().set(8, 0, 27);
 		this.controller = new MovementController(this.keyboard, this.player, MovementController.Configuration.WASD());
 	}
 
@@ -152,7 +151,7 @@ export default class Openpkw extends CanvasApplication {
 			this.lastUpdateTime = now - (elapsed % 10);
 
 			if (this.keyboard.isKeyPressed("KeyP")) {
-				if (now - this.lastKeyPressTime >= 100) {
+				if (now - this.lastKeyPressTime >= 200) {
 					this.lastKeyPressTime = now;
 					this.renderer.setDebugLines(!this.renderer.getDebugLines());
 				}
@@ -165,7 +164,7 @@ export default class Openpkw extends CanvasApplication {
 			this.controller.update();
 			this.player.update(this.getTimeProvider());
 
-			const targetPosition: Vector3d = this.player.getSpritePosition().clone().mul(0.25);
+			const targetPosition: Vector3d = this.player.getPosition().clone().mul(0.25);
 			const cameraPosition: Vector3d = targetPosition.clone().addWith(Openpkw.PLAYER_CAMERA_OFFSET);
 
 			this.renderer.getCamera().lookAt(cameraPosition, targetPosition);
@@ -191,6 +190,9 @@ export default class Openpkw extends CanvasApplication {
 		this.logger.info("Requesting update frame completed");
 	}
 
+	/**
+	 * @todo Eyecandy
+	 */
 	private initAudio(): void {
 		const audio: HTMLAudioElement = document.createElement("audio");
 		document.body.appendChild(audio);
