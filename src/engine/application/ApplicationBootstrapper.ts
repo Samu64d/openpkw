@@ -103,7 +103,7 @@ export default abstract class ApplicationBootstrapper implements Disposable.Targ
 
 		this.mainWebContentsView = new ElectronWebContentsView();
 		this.mainWebContentsView.autoAdaptToWindowBounds(this.mainWindow);
-		this.mainWindow.addWebContentView(this.mainWebContentsView);
+		this.mainWindow.addWebContentsView(this.mainWebContentsView);
 
 		const contentsFile: string = this.applicationContents.getDataUrl();
 		const baseUrl: string = this.applicationContents.getBaseUrl();

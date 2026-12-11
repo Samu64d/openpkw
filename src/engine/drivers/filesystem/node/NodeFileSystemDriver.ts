@@ -87,7 +87,7 @@ export default class NodeFileSystemDriver extends FileSystemDriver implements Di
 		const stats: Nullable<Fs.Stats> = this.getStats(path);
 
 		if (stats == null || stats.isFile() == false) {
-			throw new IOException("Cannot get file size: path does not contains a valid file");
+			throw new IOException("Cannot get file size: path does not contain a valid file");
 		}
 
 		return stats.size;

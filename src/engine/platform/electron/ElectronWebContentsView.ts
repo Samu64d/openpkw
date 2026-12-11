@@ -24,7 +24,7 @@ export default class ElectronWebContentsView implements Disposable.Target, Event
 		};
 
 		return options;
-	};
+	}
 
 	private readonly webContentsViewObject: Electron.WebContentsView;
 	private adaptWindow: Nullable<ElectronWindow>;

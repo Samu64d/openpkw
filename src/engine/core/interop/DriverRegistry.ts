@@ -36,7 +36,6 @@ export default class DriverRegistry {
 
 		driver.dispose();
 		this.driverMap.delete(type);
-
 	}
 
 }

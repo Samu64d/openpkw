@@ -24,9 +24,8 @@ export default class DeflateDecoder extends SingleValueDecoder<ByteBuffer, ByteB
 
 			return ByteBuffer.FROM_ARRAY(resultArray);
 		} catch (e: unknown) {
-			throw new CodecException("Cannot deflate data", e);
+			throw new CodecException("Cannot inflate data", e);
 		}
-
 	}
 
 }

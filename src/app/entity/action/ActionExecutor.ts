@@ -66,6 +66,7 @@ export default class ActionExecutor {
 
 		if (stepCount == 0 || stepTime == 0) {
 			this.finish(time);
+			return;
 		}
 
 		const elapsedTime: number = currentTime - this.startTime;

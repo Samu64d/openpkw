@@ -19,7 +19,7 @@ export default class Chunk {
 
 		reader.skip(size);
 
-		const crc: number = reader.readUint32();
+		const crc: number = reader.readUint32(null, ByteOrder.BIG_ENDIAN);
 
 		return new Chunk(size, name, data, crc);
 	};

@@ -28,7 +28,7 @@ export default class Camera {
 	}
 
 	public getPosition(): Vector3d {
-		return this.position;
+		return this.position.clone();
 	}
 
 	public setPosition(position: Vector3d): void {
@@ -37,7 +37,7 @@ export default class Camera {
 	}
 
 	public getTargetPosition(): Vector3d {
-		return this.targetPosition;
+		return this.targetPosition.clone();
 	}
 
 	public setTargetPosition(targetPosition: Vector3d): void {

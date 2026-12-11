@@ -21,7 +21,6 @@ export default class JSONDecoder extends SingleValueDecoder<ByteBuffer, object> 
 		} catch (e: unknown) {
 			throw new CodecException("Cannot decode json data", e);
 		}
-
 	}
 
 }

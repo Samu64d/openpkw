@@ -20,8 +20,8 @@ namespace Action {
 		[Action.RUN]: "run"
 	};
 
-	export function toString(Action: Action): string {
-		return ACTION_TO_STRING_MAP[Action];
+	export function toString(action: Action): string {
+		return ACTION_TO_STRING_MAP[action];
 	}
 
 }

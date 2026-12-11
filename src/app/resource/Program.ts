@@ -55,8 +55,8 @@ namespace Program {
 			return this;
 		}
 
-		public withFragmentShader(withFragmentShader: string): this {
-			this.fragmentShaderName = withFragmentShader;
+		public withFragmentShader(fragmentShader: string): this {
+			this.fragmentShaderName = fragmentShader;
 			return this;
 		}
 

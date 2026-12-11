@@ -91,23 +91,23 @@ export default class TileRegistry extends ResourceRegistry<Tile> {
 		.withModel("plain")
 		.withTexture("road_border_corner_outer");
 
-	public static registryAll(tileRegistry: TileRegistry): void {
-		tileRegistry.registry(TileRegistry.GRASS);
-		tileRegistry.registry(TileRegistry.GRASS_SPIKE);
-		tileRegistry.registry(TileRegistry.WHITE_FLOWERS);
-		tileRegistry.registry(TileRegistry.CLIFF_STRAIGHT);
-		tileRegistry.registry(TileRegistry.CLIFF_CORNER_INNER);
-		tileRegistry.registry(TileRegistry.CLIFF_CORNER_OUTER);
-		tileRegistry.registry(TileRegistry.WALL_CLIFF_BASE_STRAIGHT);
-		tileRegistry.registry(TileRegistry.WALL_CLIFF_BASE_CORNER_INNER);
-		tileRegistry.registry(TileRegistry.WALL_CLIFF_BASE_CORNER_OUTER);
-		tileRegistry.registry(TileRegistry.WALL_CLIFF_TOP_STRAIGHT);
-		tileRegistry.registry(TileRegistry.WALL_CLIFF_TOP_CORNER_INNER);
-		tileRegistry.registry(TileRegistry.WALL_CLIFF_TOP_CORNER_OUTER);
-		tileRegistry.registry(TileRegistry.ROAD);
-		tileRegistry.registry(TileRegistry.ROAD_BORDER_STRAIGHT);
-		tileRegistry.registry(TileRegistry.ROAD_BORDER_CORNER_INNER);
-		tileRegistry.registry(TileRegistry.ROAD_BORDER_CORNER_OUTER);
+	public static registerAll(tileRegistry: TileRegistry): void {
+		tileRegistry.register(TileRegistry.GRASS);
+		tileRegistry.register(TileRegistry.GRASS_SPIKE);
+		tileRegistry.register(TileRegistry.WHITE_FLOWERS);
+		tileRegistry.register(TileRegistry.CLIFF_STRAIGHT);
+		tileRegistry.register(TileRegistry.CLIFF_CORNER_INNER);
+		tileRegistry.register(TileRegistry.CLIFF_CORNER_OUTER);
+		tileRegistry.register(TileRegistry.WALL_CLIFF_BASE_STRAIGHT);
+		tileRegistry.register(TileRegistry.WALL_CLIFF_BASE_CORNER_INNER);
+		tileRegistry.register(TileRegistry.WALL_CLIFF_BASE_CORNER_OUTER);
+		tileRegistry.register(TileRegistry.WALL_CLIFF_TOP_STRAIGHT);
+		tileRegistry.register(TileRegistry.WALL_CLIFF_TOP_CORNER_INNER);
+		tileRegistry.register(TileRegistry.WALL_CLIFF_TOP_CORNER_OUTER);
+		tileRegistry.register(TileRegistry.ROAD);
+		tileRegistry.register(TileRegistry.ROAD_BORDER_STRAIGHT);
+		tileRegistry.register(TileRegistry.ROAD_BORDER_CORNER_INNER);
+		tileRegistry.register(TileRegistry.ROAD_BORDER_CORNER_OUTER);
 	}
 
 	public constructor() {

@@ -39,7 +39,7 @@ export default abstract class Capacity {
 			throw new InvalidOperationException("Cannot shrink unresizable item");
 		}
 		ArgumentOutOfRangeException.throwIfLessThan(length, 0, "length");
-		ArgumentOutOfRangeException.throwIfGreaterThan(length, 0, "capacity");
+		ArgumentOutOfRangeException.throwIfGreaterThan(length, this.capacity, "length");
 
 		this.capacity -= length;
 	}

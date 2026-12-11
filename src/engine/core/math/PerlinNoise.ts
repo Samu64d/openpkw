@@ -2,6 +2,7 @@
 // PerlinNoise.ts
 //
 
+import MathHelper from "./MathHelper.ts";
 import Vector3d from "./Vector3d.ts";
 
 export default class PerlinNoise {
@@ -72,7 +73,6 @@ export default class PerlinNoise {
 	}
 
 	public getValueAt(x: number, y: number, z: number): number {
-
 		// We simulate a zoom effect simply multipling by a scalar factor
 		x = (x * this.zoom) % PerlinNoise.GRID_SIZE;
 		y = (y * this.zoom) % PerlinNoise.GRID_SIZE;
@@ -140,7 +140,7 @@ export default class PerlinNoise {
 
 	private buildPermutations(): void {
 		for (let i: number = 0; i < this.perm.length; i++) {
-			this.perm[i] = (PerlinNoise.DEFAULT_PERMUTATION_MAP[i % 256] * this.seed) % 256;
+			this.perm[i] = MathHelper.mod((PerlinNoise.DEFAULT_PERMUTATION_MAP[i % 256] * this.seed), 256);
 		}
 	}
 

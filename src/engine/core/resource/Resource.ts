@@ -37,15 +37,15 @@ export default class Resource<L, R> implements Disposable.Target {
 	public load(): void {
 		if (this.loaded == true) {
 			return;
-
 		}
+
 		this.resource = this.loader.load(this.locator);
 		this.loaded = true;
 	}
 
 	public get(): R {
 		if (this.loaded == false) {
-			throw new InvalidOperationException("Try getting a resource that is not load");
+			throw new InvalidOperationException("Trying to get a resource that is not loaded");
 		}
 
 		return this.resource as R;

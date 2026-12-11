@@ -58,8 +58,8 @@ export default class LevelRenderer {
 	private time: number;
 	private debugLines: boolean;
 
-	public constructor(openpkw: Openpkw, timeMap: TileMap, context: WebGL2RenderingContext) {
-		this.tileMap = timeMap;
+	public constructor(openpkw: Openpkw, tileMap: TileMap, context: WebGL2RenderingContext) {
+		this.tileMap = tileMap;
 		this.context = context;
 		this.tiles = openpkw.getTileRegistry().getAll();
 		this.props = openpkw.getPropRegistry().getAll();
@@ -124,8 +124,8 @@ export default class LevelRenderer {
 		this.context.vertexAttribPointer(1, 2, this.context.FLOAT, false, 5 * 4, 3 * 4);
 		this.context.enableVertexAttribArray(1);
 		ebo.bind();
-		ebo.loadData(mesh.getIndiciesList());
-		vao.ebo = mesh.getIndiciesList().length;
+		ebo.loadData(mesh.getIndexList());
+		vao.ebo = mesh.getIndexList().length;
 		vao.unbind();
 		vbo.unbind();
 		ebo.unbind();
@@ -195,7 +195,7 @@ export default class LevelRenderer {
 		program.link();
 
 		if (program.getLinkingStatus() == GLProgram.LinkingStatus.FAILED) {
-			throw new Exception(program.getLinkingError() ?? "Failed to compile program: unknown error");
+			throw new Exception(program.getLinkingError() ?? "Failed to linking program: unknown error");
 		}
 
 		uploadedVertexShader.dispose();

@@ -19,9 +19,11 @@ export default class FilterDecoder extends SingleValueDecoder<ByteBuffer, ByteBu
 		if (pA <= pB && pA <= pC) {
 			return a;
 		}
+
 		if (pB <= pC) {
 			return b;
 		}
+
 		return c;
 	}
 
@@ -95,7 +97,6 @@ export default class FilterDecoder extends SingleValueDecoder<ByteBuffer, ByteBu
 					}
 				case filterType == FilterType.AVERAGE:
 					{
-
 						for (let x: number = 0; x < this.scanlinePixelSize; x++) {
 							const srcIndex: number = srcRowStart + x;
 							const destIndex: number = destRowStart + x;
@@ -114,11 +115,11 @@ export default class FilterDecoder extends SingleValueDecoder<ByteBuffer, ByteBu
 
 							dest.set(destIndex, value & 0xFF);
 						}
+
 						break;
 					}
 				case filterType == FilterType.PAETH:
 					{
-
 						for (let x: number = 0; x < this.scanlinePixelSize; x++) {
 							const srcIndex: number = srcRowStart + x;
 							const destIndex: number = destRowStart + x;
@@ -137,6 +138,7 @@ export default class FilterDecoder extends SingleValueDecoder<ByteBuffer, ByteBu
 
 							dest.set(destIndex, value & 0xFF);
 						}
+
 						break;
 					}
 				default:

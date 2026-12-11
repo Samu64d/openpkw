@@ -7,13 +7,13 @@ import Resource from "../resource/Resource.ts";
 
 export default abstract class ResourceRegistry<T extends Resource> {
 
-	private readonly map: Map<string, T> = new Map<string, T>();
+	private readonly map: Map<string, T>;
 
 	public constructor() {
 		this.map = new Map<string, T>();
 	}
 
-	public registry<K extends Resource.ResourceBuilder<T>>(builder: K): void {
+	public register<K extends Resource.ResourceBuilder<T>>(builder: K): void {
 		const resource: T = builder.build();
 		const name: string = resource.getName();
 

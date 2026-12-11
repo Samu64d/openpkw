@@ -41,7 +41,7 @@ export default class GLTexture implements Disposable.Target {
 
 	public loadImageData(width: number, height: number, data: ArrayBufferView<ArrayBufferLike>): void {
 		if (this.isBound() == false) {
-			throw new InvalidOperationException("Try loading image data for a texture that was not bound");
+			throw new InvalidOperationException("Trying to load image data for a texture that was not bound");
 		}
 
 		this.contextManager.getContext().texImage2D(this.type, 0, this.contextManager.enum("RGBA"), width, height, 0, this.contextManager.enum("RGBA"), this.contextManager.enum("UNSIGNED_BYTE"), data);
@@ -49,7 +49,7 @@ export default class GLTexture implements Disposable.Target {
 
 	public generateMipmap(): void {
 		if (this.isBound() == false) {
-			throw new InvalidOperationException("Try generating mipmap of a texture that was not bound");
+			throw new InvalidOperationException("Trying to generate mipmap of a texture that was not bound");
 		}
 
 		this.contextManager.getContext().generateMipmap(this.type);

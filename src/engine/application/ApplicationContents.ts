@@ -20,7 +20,7 @@ export default class ApplicationContents {
 		const baseUrl: string = NodePath.join([__dirname, "../"]);
 
 		return new ApplicationContents(entryPointPath, dataUrl, baseUrl);
-	}
+	};
 
 	private readonly entryPointPath: string;
 	private readonly dataUrl: string;

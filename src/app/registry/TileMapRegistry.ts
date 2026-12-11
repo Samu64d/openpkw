@@ -11,8 +11,8 @@ export default class TileMapRegistry extends ResourceRegistry<TileMap> {
 		.withName("tile_map_0")
 		.withMap("map_0");
 
-	public static registryAll(tileMapRegistry: TileMapRegistry): void {
-		tileMapRegistry.registry(TileMapRegistry.TILE_MAP_0);
+	public static registerAll(tileMapRegistry: TileMapRegistry): void {
+		tileMapRegistry.register(TileMapRegistry.TILE_MAP_0);
 	}
 
 	public constructor() {

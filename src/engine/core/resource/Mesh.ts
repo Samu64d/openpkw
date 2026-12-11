@@ -15,26 +15,25 @@ export default class Mesh {
 			0.0, height, 0.0, 0.0, 0.0,
 			width, height, 0.0, 1.0, 0.0
 		]);
+		const indexList: Uint32Array = new Uint32Array([0, 1, 2, 2, 1, 3]);
 
-		const indicesList: Uint32Array = new Uint32Array([0, 1, 2, 2, 1, 3]);
-
-		return new Mesh(vertexList, indicesList);
+		return new Mesh(vertexList, indexList);
 	};
 
 	private readonly vertexList: Float32Array;
-	private readonly indicesList: Uint32Array;
+	private readonly indexList: Uint32Array;
 
-	public constructor(vertexList: Float32Array, indicesList: Uint32Array) {
+	public constructor(vertexList: Float32Array, indexList: Uint32Array) {
 		this.vertexList = vertexList;
-		this.indicesList = indicesList;
+		this.indexList = indexList;
 	}
 
 	public getVertexList(): Float32Array {
 		return this.vertexList;
 	}
 
-	public getIndiciesList(): Uint32Array {
-		return this.indicesList;
+	public getIndexList(): Uint32Array {
+		return this.indexList;
 	}
 
 }

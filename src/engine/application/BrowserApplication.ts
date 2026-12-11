@@ -107,7 +107,6 @@ export default abstract class BrowserApplication extends Application implements 
 		this.browserWindowEvents.add("error", this.onErrorListener.bind(this));
 	}
 
-
 	static {
 		BrowserStackTrace.setPrepareFunction((error: Error, callSiteList: NodeJS.CallSite[]) => {
 			return BrowserApplication.STACK_TRACE_FORMATTER.format(error, callSiteList);

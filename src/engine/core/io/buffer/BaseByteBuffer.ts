@@ -11,7 +11,7 @@ export default abstract class BaseByteBuffer extends Buffer {
 
 	protected static allocateArrayBuffer(byteLength: number): ArrayBuffer {
 		return DriverRegistry.get(MemoryDriver).allocateArrayBuffer(byteLength);
-	};
+	}
 
 	protected static freeArrayBuffer(arrayBuffer: ArrayBuffer): void {
 		return DriverRegistry.get(MemoryDriver).freeArrayBuffer(arrayBuffer);

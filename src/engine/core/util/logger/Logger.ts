@@ -8,6 +8,7 @@ import File from "../../io/file/File.ts";
 import FileHandler from "../../io/file/FileHandler.ts";
 import StringByteEncoder from "../../codec/StringByteEncoder.ts";
 import Disposable from "../../reflection/decorators/Disposable.ts";
+import Exception from "../../exception/Exception.ts";
 import LogLevel from "./LogLevel.ts";
 
 @Disposable()
@@ -42,7 +43,13 @@ export default class Logger implements Disposable.Target {
 		const logLine: string = this.buildLogLine(logLevel, message);
 		const byteBuffer: ByteBuffer = this.encoder.encode(logLine);
 
-		this.handler.write(byteBuffer.getCapacity(), byteBuffer, this.handler.getSize());
+		try {
+			this.handler.write(byteBuffer.getCapacity(), byteBuffer, this.handler.getSize());
+		} catch (e: unknown) {
+			throw new Exception("Cannot write to log file", e);
+		} finally {
+			byteBuffer.dispose();
+		}
 	}
 
 	public info(message: string): void {

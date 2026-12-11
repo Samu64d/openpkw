@@ -24,7 +24,7 @@ export default class LivingEntity extends Entity {
 	private static readonly SPRITE_ANIMATION_FRAME_TIME: number = 150;
 
 	private readonly queuedActions: ActionCommandQueue;
-	private readonly actionDispather: ActionCommandDispatcher;
+	private readonly actionDispatcher: ActionCommandDispatcher;
 	private readonly spriteList: SpriteRegistry;
 	private readonly spriteBaseName: string;
 	private readonly spriteAnimation: FrameAnimation;
@@ -33,14 +33,14 @@ export default class LivingEntity extends Entity {
 		super();
 
 		this.queuedActions = new ActionCommandQueue();
-		this.actionDispather = new ActionCommandDispatcher(this, this.queuedActions);
+		this.actionDispatcher = new ActionCommandDispatcher(this, this.queuedActions);
 		this.spriteList = spriteList;
 		this.spriteBaseName = spriteBaseName;
 		this.spriteAnimation = new FrameAnimation(1, LivingEntity.SPRITE_ANIMATION_FRAME_TIME);
 	}
 
 	public override update(time: TimeProvider): void {
-		this.actionDispather.update(time);
+		this.actionDispatcher.update(time);
 
 		if (this.getCurrentAction() == Action.NONE) {
 			this.spriteAnimation.setFrameCount(1);
@@ -52,7 +52,7 @@ export default class LivingEntity extends Entity {
 	}
 
 	public getCurrentAction(): Action {
-		const actionExecutor: Nullable<ActionExecutor> = this.actionDispather.getCurrentHandler();
+		const actionExecutor: Nullable<ActionExecutor> = this.actionDispatcher.getCurrentHandler();
 
 		if (actionExecutor == null) {
 			return Action.NONE;

@@ -147,35 +147,35 @@ export default class SpriteRegistry extends ResourceRegistry<Sprite> {
 		.withTexture("npc_1_walk")
 		.withTextureAtlasing(32, 9, 11);
 
-	public static registryAll(spriteRegistry: SpriteRegistry): void {
-		spriteRegistry.registry(SpriteRegistry.PLAYER_STAND_NORTH);
-		spriteRegistry.registry(SpriteRegistry.PLAYER_STAND_EAST);
-		spriteRegistry.registry(SpriteRegistry.PLAYER_STAND_SOUTH);
-		spriteRegistry.registry(SpriteRegistry.PLAYER_STAND_WEST);
-		spriteRegistry.registry(SpriteRegistry.PLAYER_WALK_NORTH);
-		spriteRegistry.registry(SpriteRegistry.PLAYER_WALK_EAST);
-		spriteRegistry.registry(SpriteRegistry.PLAYER_WALK_SOUTH);
-		spriteRegistry.registry(SpriteRegistry.PLAYER_WALK_WEST);
-		spriteRegistry.registry(SpriteRegistry.PLAYER_RUN_NORTH);
-		spriteRegistry.registry(SpriteRegistry.PLAYER_RUN_EAST);
-		spriteRegistry.registry(SpriteRegistry.PLAYER_RUN_SOUTH);
-		spriteRegistry.registry(SpriteRegistry.PLAYER_RUN_WEST);
-		spriteRegistry.registry(SpriteRegistry.NPC_0_STAND_NORTH);
-		spriteRegistry.registry(SpriteRegistry.NPC_0_STAND_EAST);
-		spriteRegistry.registry(SpriteRegistry.NPC_0_STAND_SOUTH);
-		spriteRegistry.registry(SpriteRegistry.NPC_0_STAND_WEST);
-		spriteRegistry.registry(SpriteRegistry.NPC_0_WALK_NORTH);
-		spriteRegistry.registry(SpriteRegistry.NPC_0_WALK_EAST);
-		spriteRegistry.registry(SpriteRegistry.NPC_0_WALK_SOUTH);
-		spriteRegistry.registry(SpriteRegistry.NPC_0_WALK_WEST);
-		spriteRegistry.registry(SpriteRegistry.NPC_1_STAND_NORTH);
-		spriteRegistry.registry(SpriteRegistry.NPC_1_STAND_EAST);
-		spriteRegistry.registry(SpriteRegistry.NPC_1_STAND_SOUTH);
-		spriteRegistry.registry(SpriteRegistry.NPC_1_STAND_WEST);
-		spriteRegistry.registry(SpriteRegistry.NPC_1_WALK_NORTH);
-		spriteRegistry.registry(SpriteRegistry.NPC_1_WALK_EAST);
-		spriteRegistry.registry(SpriteRegistry.NPC_1_WALK_SOUTH);
-		spriteRegistry.registry(SpriteRegistry.NPC_1_WALK_WEST);
+	public static registerAll(spriteRegistry: SpriteRegistry): void {
+		spriteRegistry.register(SpriteRegistry.PLAYER_STAND_NORTH);
+		spriteRegistry.register(SpriteRegistry.PLAYER_STAND_EAST);
+		spriteRegistry.register(SpriteRegistry.PLAYER_STAND_SOUTH);
+		spriteRegistry.register(SpriteRegistry.PLAYER_STAND_WEST);
+		spriteRegistry.register(SpriteRegistry.PLAYER_WALK_NORTH);
+		spriteRegistry.register(SpriteRegistry.PLAYER_WALK_EAST);
+		spriteRegistry.register(SpriteRegistry.PLAYER_WALK_SOUTH);
+		spriteRegistry.register(SpriteRegistry.PLAYER_WALK_WEST);
+		spriteRegistry.register(SpriteRegistry.PLAYER_RUN_NORTH);
+		spriteRegistry.register(SpriteRegistry.PLAYER_RUN_EAST);
+		spriteRegistry.register(SpriteRegistry.PLAYER_RUN_SOUTH);
+		spriteRegistry.register(SpriteRegistry.PLAYER_RUN_WEST);
+		spriteRegistry.register(SpriteRegistry.NPC_0_STAND_NORTH);
+		spriteRegistry.register(SpriteRegistry.NPC_0_STAND_EAST);
+		spriteRegistry.register(SpriteRegistry.NPC_0_STAND_SOUTH);
+		spriteRegistry.register(SpriteRegistry.NPC_0_STAND_WEST);
+		spriteRegistry.register(SpriteRegistry.NPC_0_WALK_NORTH);
+		spriteRegistry.register(SpriteRegistry.NPC_0_WALK_EAST);
+		spriteRegistry.register(SpriteRegistry.NPC_0_WALK_SOUTH);
+		spriteRegistry.register(SpriteRegistry.NPC_0_WALK_WEST);
+		spriteRegistry.register(SpriteRegistry.NPC_1_STAND_NORTH);
+		spriteRegistry.register(SpriteRegistry.NPC_1_STAND_EAST);
+		spriteRegistry.register(SpriteRegistry.NPC_1_STAND_SOUTH);
+		spriteRegistry.register(SpriteRegistry.NPC_1_STAND_WEST);
+		spriteRegistry.register(SpriteRegistry.NPC_1_WALK_NORTH);
+		spriteRegistry.register(SpriteRegistry.NPC_1_WALK_EAST);
+		spriteRegistry.register(SpriteRegistry.NPC_1_WALK_SOUTH);
+		spriteRegistry.register(SpriteRegistry.NPC_1_WALK_WEST);
 	}
 
 	public constructor() {

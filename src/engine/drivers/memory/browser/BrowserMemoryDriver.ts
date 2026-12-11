@@ -1,5 +1,5 @@
 //
-// PoolMemoryDriver.ts
+// BrowserMemoryDriver.ts
 //
 
 import Nullable from "../../../core/common/Nullable.ts";

@@ -1,12 +1,12 @@
 //
-// MetaDataAccessor.ts
+// MetadataAccessor.ts
 //
 
 import "reflect-metadata";
 
 import Nullable from "../../common/Nullable.ts";
 
-class MetaDataAccessor<T extends object> {
+class MetadataAccessor<T extends object> {
 
 	private readonly target: T;
 
@@ -18,41 +18,41 @@ class MetaDataAccessor<T extends object> {
 		return this.target;
 	}
 
-	public has(metaDataName: MetaDataAccessor.MetaDataName): boolean {
+	public has(metaDataName: MetadataAccessor.MetaDataName): boolean {
 		return Reflect.hasMetadata(metaDataName, this.target);
 	}
 
-	public set<V>(metaDataName: MetaDataAccessor.MetaDataName, metadataValue: V): void {
+	public set<V>(metaDataName: MetadataAccessor.MetaDataName, metadataValue: V): void {
 		Reflect.defineMetadata(metaDataName, metadataValue, this.target);
 	}
 
-	public get<V>(metaDataName: MetaDataAccessor.MetaDataName): Nullable<V> {
+	public get<V>(metaDataName: MetadataAccessor.MetaDataName): Nullable<V> {
 		return Reflect.getMetadata(metaDataName, this.target) ?? null;
 	}
 
-	public delete(metaDataName: MetaDataAccessor.MetaDataName): boolean {
+	public delete(metaDataName: MetadataAccessor.MetaDataName): boolean {
 		return Reflect.deleteMetadata(metaDataName, this.target);
 	}
 
-	public hasProperty(metaDataName: MetaDataAccessor.MetaDataName, propertyName: MetaDataAccessor.PropertyName): boolean {
+	public hasProperty(metaDataName: MetadataAccessor.MetaDataName, propertyName: MetadataAccessor.PropertyName): boolean {
 		return Reflect.hasMetadata(metaDataName, this.target, propertyName);
 	}
 
-	public setProperty<V>(metaDataName: MetaDataAccessor.MetaDataName, propertyName: MetaDataAccessor.PropertyName, metadataValue: V): void {
+	public setProperty<V>(metaDataName: MetadataAccessor.MetaDataName, propertyName: MetadataAccessor.PropertyName, metadataValue: V): void {
 		Reflect.defineMetadata(metaDataName, metadataValue, this.target, propertyName);
 	}
 
-	public getProperty<V>(metaDataName: MetaDataAccessor.MetaDataName, propertyName: MetaDataAccessor.PropertyName): Nullable<V> {
+	public getProperty<V>(metaDataName: MetadataAccessor.MetaDataName, propertyName: MetadataAccessor.PropertyName): Nullable<V> {
 		return Reflect.getMetadata(metaDataName, this.target, propertyName) ?? null;
 	}
 
-	public deleteProperty(metaDataName: MetaDataAccessor.MetaDataName, propertyName: MetaDataAccessor.PropertyName): boolean {
+	public deleteProperty(metaDataName: MetadataAccessor.MetaDataName, propertyName: MetadataAccessor.PropertyName): boolean {
 		return Reflect.deleteMetadata(metaDataName, this.target, propertyName);
 	}
 
 }
 
-namespace MetaDataAccessor {
+namespace MetadataAccessor {
 
 	export type PropertyName = string | symbol;
 
@@ -60,4 +60,4 @@ namespace MetaDataAccessor {
 
 }
 
-export default MetaDataAccessor;
+export default MetadataAccessor;

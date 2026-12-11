@@ -47,7 +47,6 @@ export default class InvalidRangeException<T extends number> extends Exception {
 		this.maxValueName = maxValueName;
 		this.minValue = minValue;
 		this.maxValue = maxValue;
-
 	}
 
 	public getMinValueName(): string {

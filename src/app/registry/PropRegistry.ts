@@ -30,10 +30,10 @@ export default class PropRegistry extends ResourceRegistry<Prop> {
 		.withModel("sign_0")
 		.withTexture("sign_0");
 
-	public static readonly PLANTAR_0: Prop.PropBuilder = Prop.BUILDER()
-		.withName("plantar_0")
-		.withModel("plantar_0")
-		.withTexture("plantar_0");
+	public static readonly PLANTER_0: Prop.PropBuilder = Prop.BUILDER()
+		.withName("planter_0")
+		.withModel("planter_0")
+		.withTexture("planter_0");
 
 	public static readonly TRASH_BIN_0: Prop.PropBuilder = Prop.BUILDER()
 		.withName("trash_bin_0")
@@ -80,21 +80,21 @@ export default class PropRegistry extends ResourceRegistry<Prop> {
 		.withModel("house_4")
 		.withTexture("house_4");
 
-	public static registryAll(propRegistry: PropRegistry): void {
-		propRegistry.registry(PropRegistry.TREE_0);
-		propRegistry.registry(PropRegistry.TREE_1);
-		propRegistry.registry(PropRegistry.TREE_2);
-		propRegistry.registry(PropRegistry.SIGN_0);
-		propRegistry.registry(PropRegistry.PLANTAR_0);
-		propRegistry.registry(PropRegistry.TRASH_BIN_0);
-		propRegistry.registry(PropRegistry.TABLE_0);
-		propRegistry.registry(PropRegistry.PARASOL_0);
-		propRegistry.registry(PropRegistry.TRACK_HOUSE_0);
-		propRegistry.registry(PropRegistry.HOUSE_0);
-		propRegistry.registry(PropRegistry.HOUSE_1);
-		propRegistry.registry(PropRegistry.HOUSE_2);
-		propRegistry.registry(PropRegistry.HOUSE_3);
-		propRegistry.registry(PropRegistry.HOUSE_4);
+	public static registerAll(propRegistry: PropRegistry): void {
+		propRegistry.register(PropRegistry.TREE_0);
+		propRegistry.register(PropRegistry.TREE_1);
+		propRegistry.register(PropRegistry.TREE_2);
+		propRegistry.register(PropRegistry.SIGN_0);
+		propRegistry.register(PropRegistry.PLANTER_0);
+		propRegistry.register(PropRegistry.TRASH_BIN_0);
+		propRegistry.register(PropRegistry.TABLE_0);
+		propRegistry.register(PropRegistry.PARASOL_0);
+		propRegistry.register(PropRegistry.TRACK_HOUSE_0);
+		propRegistry.register(PropRegistry.HOUSE_0);
+		propRegistry.register(PropRegistry.HOUSE_1);
+		propRegistry.register(PropRegistry.HOUSE_2);
+		propRegistry.register(PropRegistry.HOUSE_3);
+		propRegistry.register(PropRegistry.HOUSE_4);
 	}
 
 	public constructor() {

@@ -86,11 +86,11 @@ export default class Openpkw extends CanvasApplication {
 	public override onReady(): void {
 		this.logger.info("Start initializing application");
 
-		TileRegistry.registryAll(this.tileRegistry);
-		PropRegistry.registryAll(this.propRegistry);
-		SpriteRegistry.registryAll(this.spriteRegistry);
-		ProgramRegistry.registryAll(this.programRegistry);
-		TileMapRegistry.registryAll(this.tileMapRegistry);
+		TileRegistry.registerAll(this.tileRegistry);
+		PropRegistry.registerAll(this.propRegistry);
+		SpriteRegistry.registerAll(this.spriteRegistry);
+		ProgramRegistry.registerAll(this.programRegistry);
+		TileMapRegistry.registerAll(this.tileMapRegistry);
 
 		this.initLoop();
 		this.initAudio();
@@ -169,7 +169,7 @@ export default class Openpkw extends CanvasApplication {
 			return;
 		}
 
-		const now: number = performance.now();
+		const now: number = this.getTimeProvider().now();
 		const elapsed: number = now - this.lastUpdateTime;
 
 		if (elapsed > 10) {
@@ -220,10 +220,8 @@ export default class Openpkw extends CanvasApplication {
 
 		this.renderer = new LevelRenderer(this, this.tileMapRegistry.get("tile_map_0"), renderingContext);
 		this.renderer.init();
-		this.lastUpdateTime = performance.now();
+		this.lastUpdateTime = this.getTimeProvider().now();
 		this.browserWindow.requestAnimationFrame(this.update.bind(this));
-
-		this.logger.info("Requesting update frame completed");
 	}
 
 	/**

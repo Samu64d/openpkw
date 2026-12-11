@@ -22,10 +22,10 @@ export default class ProgramRegistry extends ResourceRegistry<Program> {
 		.withVertexShader("sprite")
 		.withFragmentShader("sprite");
 
-	public static registryAll(programRegistry: ProgramRegistry): void {
-		programRegistry.registry(ProgramRegistry.TERRAIN);
-		programRegistry.registry(ProgramRegistry.TREE);
-		programRegistry.registry(ProgramRegistry.SPRITE);
+	public static registerAll(programRegistry: ProgramRegistry): void {
+		programRegistry.register(ProgramRegistry.TERRAIN);
+		programRegistry.register(ProgramRegistry.TREE);
+		programRegistry.register(ProgramRegistry.SPRITE);
 	}
 
 	public constructor() {

@@ -57,11 +57,11 @@ class BrowserKeyboardDriver extends KeyboardDriver implements Disposable.Target 
 	public override getKeyPressDeltaTime(key: string): number {
 		const keyStats: BrowserKeyboardDriver.KeyStats = this.tryGetKeyStats(key);
 
-		if (this.isKeyPressed(key) == false || keyStats.getLastReleaseTime() == -1) {
+		if (this.isKeyPressed(key) == false || keyStats.getLastPressTime() == -1) {
 			return -1;
 		}
 
-		return performance.now() - keyStats.getLastPressTime();
+		return this.getCurrentTime() - keyStats.getLastPressTime();
 	}
 
 	public override dispose(): void {
@@ -74,6 +74,14 @@ class BrowserKeyboardDriver extends KeyboardDriver implements Disposable.Target 
 		}
 	}
 
+	private hasKey(key: string): boolean {
+		return this.keyStatsMap.has(key);
+	}
+
+	private getCurrentTime(): number {
+		return this.browserWindow.getPerformance().now();
+	}
+
 	private onKeyDownListener(e: KeyboardEvent): void {
 		const key: string = e.code;
 
@@ -84,7 +92,7 @@ class BrowserKeyboardDriver extends KeyboardDriver implements Disposable.Target 
 		const keyStats: BrowserKeyboardDriver.KeyStats = this.keyStatsMap.get(key) as BrowserKeyboardDriver.KeyStats;
 
 		keyStats.setState(BrowserKeyboardDriver.KeyState.PRESSED);
-		keyStats.setLastPressTime(performance.now());
+		keyStats.setLastPressTime(this.getCurrentTime());
 	}
 
 	private onKeyUpListener(e: KeyboardEvent): void {
@@ -97,13 +105,13 @@ class BrowserKeyboardDriver extends KeyboardDriver implements Disposable.Target 
 		const keyStats: BrowserKeyboardDriver.KeyStats = this.keyStatsMap.get(key) as BrowserKeyboardDriver.KeyStats;
 
 		keyStats.setState(BrowserKeyboardDriver.KeyState.RELEASED);
-		keyStats.setLastReleaseTime(performance.now());
+		keyStats.setLastReleaseTime(this.getCurrentTime());
 	}
 
 	private onBlurListener(): void {
 		for (const keyStats of this.keyStatsMap.values()) {
 			keyStats.setState(BrowserKeyboardDriver.KeyState.RELEASED);
-			keyStats.setLastReleaseTime(performance.now());
+			keyStats.setLastReleaseTime(this.getCurrentTime());
 		}
 	}
 
@@ -111,10 +119,6 @@ class BrowserKeyboardDriver extends KeyboardDriver implements Disposable.Target 
 		this.browserWindowEvents.add("keydown", this.onKeyDownListener.bind(this));
 		this.browserWindowEvents.add("keyup", this.onKeyUpListener.bind(this));
 		this.browserWindowEvents.add("blur", this.onBlurListener.bind(this));
-	}
-
-	private hasKey(key: string): boolean {
-		return this.keyStatsMap.has(key);
 	}
 
 	private tryGetKeyStats(key: string): BrowserKeyboardDriver.KeyStats {

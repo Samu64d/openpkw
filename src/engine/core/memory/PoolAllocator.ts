@@ -13,7 +13,7 @@ export default abstract class PoolAllocator<T extends object> implements Allocat
 	protected readonly maxPoolCapacity: number;
 
 	public constructor(minPoolCapacity: number, maxPoolCapacity: number) {
-		InvalidRangeException.throwIfBoundsInvalidOrNegative(minPoolCapacity, maxPoolCapacity, "minPoolCapacity", "minPoolCapacity");
+		InvalidRangeException.throwIfBoundsInvalidOrNegative(minPoolCapacity, maxPoolCapacity, "minPoolCapacity", "maxPoolCapacity");
 
 		this.minPoolCapacity = minPoolCapacity;
 		this.maxPoolCapacity = maxPoolCapacity;

@@ -36,42 +36,62 @@ export default class ResourceFile {
 
 	public static loadTexture(textureName: string, groupName: string): Image {
 		const byteBuffer: ByteBuffer = ResourceFile.loadRaw(ResourceFileType.TEXTURE, textureName, groupName);
-		const image: Image = new PNGDecoder(byteBuffer).decode();
 
-		byteBuffer.dispose();
-		return image;
+		try {
+			return new PNGDecoder(byteBuffer).decode();
+		} catch (e: unknown) {
+			throw new Exception("Canno load texture from file", e);
+		} finally {
+			byteBuffer.dispose();
+		}
 	}
 
 	public static loadModel(modelName: string, groupName: string): Mesh {
 		const byteBuffer: ByteBuffer = ResourceFile.loadRaw(ResourceFileType.MODEL, modelName, groupName);
-		const mesh: Mesh = new OBJDecoder(byteBuffer).decode();
 
-		byteBuffer.dispose();
-		return mesh;
+		try {
+			return new OBJDecoder(byteBuffer).decode();
+		} catch (e: unknown) {
+			throw new Exception("Canno load model from file", e);
+		} finally {
+			byteBuffer.dispose();
+		}
 	}
 
 	public static loadVertexShader(vertexShaderName: string): string {
 		const byteBuffer: ByteBuffer = ResourceFile.loadRaw(ResourceFileType.VERTEX_SHADER, vertexShaderName);
-		const text: string = new StringByteDecoder().decode(byteBuffer);
 
-		byteBuffer.dispose();
-		return text;
+		try {
+			return new StringByteDecoder().decode(byteBuffer);
+		} catch (e: unknown) {
+			throw new Exception("Canno load vertex shader from file", e);
+		} finally {
+			byteBuffer.dispose();
+		}
 	}
 
 	public static loadFragmentShader(fragmentShaderName: string): string {
 		const byteBuffer: ByteBuffer = ResourceFile.loadRaw(ResourceFileType.FRAGMENT_SHADER, fragmentShaderName);
-		const text: string = new StringByteDecoder().decode(byteBuffer);
 
-		byteBuffer.dispose();
-		return text;
+		try {
+			return new StringByteDecoder().decode(byteBuffer);
+		} catch (e: unknown) {
+			throw new Exception("Canno load fragment shader from file", e);
+		} finally {
+			byteBuffer.dispose();
+		}
 	}
 
 	public static loadMap(mapName: string): MapDefinition {
 		const byteBuffer: ByteBuffer = ResourceFile.loadRaw(ResourceFileType.MAP, mapName);
-		const object: object = new JSONDecoder(byteBuffer).decode();
 
-		byteBuffer.dispose();
-		return object as MapDefinition;
+		try {
+			return new JSONDecoder(byteBuffer).decode() as MapDefinition;
+		} catch (e: unknown) {
+			throw new Exception("Canno load map from file", e);
+		} finally {
+			byteBuffer.dispose();
+		}
 	}
 
 	private static loadRaw(type: ResourceFileType, name: string, groupName: Nullable<string> = null): ByteBuffer {
@@ -81,7 +101,7 @@ export default class ResourceFile {
 		try {
 			return fileHandler.read(fileHandler.getSize());
 		} catch (e: unknown) {
-			throw new Exception("Error loading file", e);
+			throw new Exception("Cannot read file", e);
 		} finally {
 			fileHandler.dispose();
 		}

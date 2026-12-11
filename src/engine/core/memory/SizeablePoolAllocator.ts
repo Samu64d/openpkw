@@ -41,7 +41,7 @@ class SizeablePoolAllocator<T extends object> extends PoolAllocator<T> {
 	}
 
 	public override malloc(size: number): Nullable<T> {
-		ArgumentOutOfRangeException.throwIfLessThan(size, 1, "size");
+		ArgumentOutOfRangeException.throwIfLessThan(size, 0, "size");
 		ArgumentOutOfRangeException.throwIfGreaterThan(size, SizeablePoolAllocator.MAX_MALLOC_SIZE, "size");
 
 		const poolId: SizeablePoolAllocator.PoolId = MathHelper.findNextPowerOfTwo(size);

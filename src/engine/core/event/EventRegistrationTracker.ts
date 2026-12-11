@@ -3,7 +3,7 @@
 //
 
 import Record from "../reflection/decorators/Record.ts";
-import EventListener from "./EventListener.ts"
+import EventListener from "./EventListener.ts";
 import EventEmitter from "./EventEmitter.ts";
 
 class EventRegistrationTracker<T extends object> {

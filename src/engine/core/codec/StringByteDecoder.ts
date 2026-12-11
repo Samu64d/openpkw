@@ -83,7 +83,7 @@ export default class StringByteDecoder implements Decoder<BaseByteBuffer, string
 				this.chunk[chunkIndex] = charCode;
 			} else {
 				if (this.strict == true) {
-					throw new CodecException("Encountered incorrect byte value to decod for ASCII at index" + i.toString());
+					throw new CodecException("Encountered incorrect byte value to decode for ASCII at index " + i.toString());
 				}
 
 				this.chunk[chunkIndex] = StringByteDecoder.ASCII_REPLACEMENT_CHAR_CODE;
@@ -164,7 +164,7 @@ export default class StringByteDecoder implements Decoder<BaseByteBuffer, string
 
 			if (valid == false) {
 				if (this.strict == true) {
-					throw new CodecException("Encountered incorrect byte sequence value to decode for UTF-8 at index: " + srcIndex.toString());
+					throw new CodecException("Encountered incorrect byte sequence value to decode for UTF-8 at index " + srcIndex.toString());
 				}
 
 				this.chunk[chunkIndex] = StringByteDecoder.UNICODE_REPLACEMENT_CODE_POINT;
@@ -180,7 +180,7 @@ export default class StringByteDecoder implements Decoder<BaseByteBuffer, string
 
 	private decodeUtf16LE(source: BaseByteBuffer): string {
 		if (source.getCapacity() % 2 != 0) {
-			throw new Exception("Buffer capacity is not valid for decode UTF-16LE. Capacity must be a multiple of 2");
+			throw new CodecException("Buffer capacity is not valid for decode UTF-16LE. Capacity must be a multiple of 2");
 		}
 
 		const src: Spannable = source.unsafeGetSourceView();

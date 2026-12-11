@@ -33,7 +33,7 @@ class ElectronWindow implements Disposable.Target, EventEmitter<Record<any, Elec
 		};
 
 		return options;
-	};
+	}
 
 	private readonly windowObject: Electron.BaseWindow;
 
@@ -209,11 +209,11 @@ class ElectronWindow implements Disposable.Target, EventEmitter<Record<any, Elec
 		this.windowObject.focus();
 	}
 
-	public addWebContentView(webContentView: ElectronWebContentsView): void {
+	public addWebContentsView(webContentView: ElectronWebContentsView): void {
 		this.windowObject.contentView.addChildView(webContentView.getWebContentsViewObject());
 	}
 
-	public removeWebContentView(webContentView: ElectronWebContentsView): void {
+	public removeWebContentsView(webContentView: ElectronWebContentsView): void {
 		this.windowObject.contentView.removeChildView(webContentView.getWebContentsViewObject());
 	}
 

@@ -25,7 +25,7 @@ class BrowserFPSCounter implements Disposable.Target {
 		this.label = label;
 		this.counter = new FPSCounter(application.getTimeProvider());
 		this.element = application.getDocument().createElement(BrowserFPSCounter.ELEMENT_TAG);
-		this.element.style = BrowserFPSCounter.ELEMENT_STYLE;
+		this.element.style.cssText = BrowserFPSCounter.ELEMENT_STYLE;
 	}
 
 	public getApplication(): BrowserApplication {

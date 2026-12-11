@@ -101,7 +101,7 @@ export default class StringByteEncoder implements Encoder<string, ByteBuffer> {
 			} else {
 				if (this.strict == true) {
 					byteBuffer.dispose();
-					throw new CodecException("Encountered incorrect char value to encode from ASCII at index: " + i.toString());
+					throw new CodecException("Encountered incorrect char value to encode from ASCII at index " + i.toString());
 				}
 
 				dest[i] = StringByteEncoder.ASCII_REPLACEMENT_BYTE;
