@@ -237,11 +237,12 @@ export default class Openpkw extends CanvasApplication {
 	 */
 	private initAudio(): void {
 		const audio: HTMLAudioElement = document.createElement("audio");
+
 		document.body.appendChild(audio);
 		audio.src = "./resources/music/track/track_1.mp3";
 		audio.loop = true;
 		audio.style.display = "none";
-		//void audio.play();
+		void audio.play();
 	}
 
 	private createLivingEntity(spriteBaseName: string, initialPosition: Vector3d): LivingEntity {
