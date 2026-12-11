@@ -48,7 +48,7 @@ export default class Openpkw extends CanvasApplication {
 	private readonly logger: Logger;
 	private readonly keyboard: KeyboardDriver;
 	private renderer: Nullable<LevelRenderer>;
-	private time: number;
+	private frameTime: number;
 	private lastUpdateTime: number;
 	private lastKeyPressTime: number;
 	private fpsCounter: BrowserFPSCounter;
@@ -68,7 +68,7 @@ export default class Openpkw extends CanvasApplication {
 		this.logger = new Logger(Openpkw.LOG_ID, Openpkw.LOG_FILE_NAME);
 		this.keyboard = DriverRegistry.get(KeyboardDriver);
 		this.renderer = null;
-		this.time = 0;
+		this.frameTime = 0;
 		this.lastUpdateTime = -1;
 		this.lastKeyPressTime = -1;
 		this.fpsCounter = new BrowserFPSCounter(this, BrowserFPSCounter.MeasurementMode.AVERAGE);
@@ -111,7 +111,7 @@ export default class Openpkw extends CanvasApplication {
 		}
 
 		this.renderer.setViewportSize(width, height);
-		this.renderer.draw(this.time);
+		this.renderer.draw(this.frameTime);
 	}
 
 	public override onRenderingContextLost(): void {
@@ -136,12 +136,16 @@ export default class Openpkw extends CanvasApplication {
 		this.logger.dispose();
 	}
 
+	public getLogger(): Logger {
+		return this.logger;
+	}
+
 	public getRenderer(): Nullable<LevelRenderer> {
 		return this.renderer;
 	}
 
-	public getTime(): number {
-		return this.time;
+	public getFrameTime(): number {
+		return this.frameTime;
 	}
 
 	public getTileRegistry(): TileRegistry {
@@ -158,6 +162,10 @@ export default class Openpkw extends CanvasApplication {
 
 	public getProgramRegistry(): ProgramRegistry {
 		return this.programRegistry;
+	}
+
+	public getTileMapRegistry(): TileMapRegistry {
+		return this.tileMapRegistry;
 	}
 
 	public getLivingEntityList(): LivingEntity[] {
@@ -182,7 +190,7 @@ export default class Openpkw extends CanvasApplication {
 				}
 			}
 
-			this.time += 1;
+			this.frameTime += Math.floor(elapsed / 10);
 		}
 
 		if (this.player != null && this.playerController != null) {
@@ -206,7 +214,7 @@ export default class Openpkw extends CanvasApplication {
 			}
 		}
 
-		this.renderer.draw(this.time);
+		this.renderer.draw(this.frameTime);
 		this.browserWindow.requestAnimationFrame(this.update.bind(this));
 		this.fpsCounter.update();
 	}
