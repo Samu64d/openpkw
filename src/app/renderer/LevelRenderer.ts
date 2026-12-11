@@ -61,10 +61,10 @@ export default class LevelRenderer {
 	public constructor(openpkw: Openpkw, timeMap: TileMap, context: WebGL2RenderingContext) {
 		this.tileMap = timeMap;
 		this.context = context;
-		this.tiles = openpkw.tileRegistry.getAll();
-		this.props = openpkw.propRegistry.getAll();
-		this.sprites = openpkw.spriteRegistry.getAll();
-		this.programs = openpkw.programRegistry.getAll();
+		this.tiles = openpkw.getTileRegistry().getAll();
+		this.props = openpkw.getPropRegistry().getAll();
+		this.sprites = openpkw.getSpriteRegistry().getAll();
+		this.programs = openpkw.getProgramRegistry().getAll();
 		this.programMap = new Map<string, GLProgram>();
 		this.modelMap = new Map<string, GLVertexArray>();
 		this.modelTextureListMap = new Map<string, GLTexture[]>();
@@ -276,8 +276,8 @@ export default class LevelRenderer {
 	private drawSprite(spriteName: string, xPos: number, yPos: number, zPos: number, frameIndex: number = 0): void {
 		const step: number = 0.25;
 		const modelXPos: number = (xPos - step) * step;
-		const modelYPos: number = yPos * step + 0.15;
-		const modelZPos: number = (zPos - step) * step;
+		const modelYPos: number = yPos * step + 0.12;
+		const modelZPos: number = zPos * step;
 		let modelView: number[] = translate(modelXPos, modelYPos, modelZPos);
 
 		this.drawModel(spriteName, modelView, frameIndex);
@@ -326,7 +326,7 @@ export default class LevelRenderer {
 			this.drawProp(propName, xPos, yPos, zPos, rot);
 		}
 
-		const entityList: LivingEntity[] = [Openpkw.getInstance().player as LivingEntity];
+		const entityList: LivingEntity[] = Openpkw.getInstance().getLivingEntityList();
 
 		for (const entity of entityList) {
 			const spriteName: string = entity.getSprite().getName();

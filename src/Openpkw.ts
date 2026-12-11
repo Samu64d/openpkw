@@ -3,7 +3,9 @@
 //
 
 import Nullable from "./engine/core/common/Nullable.ts";
+import Random from "./engine/core/math/Random.ts";
 import Vector3d from "./engine/core/math/Vector3d.ts";
+import Direction2d from "./engine/core/math/geometry/Direction2d.ts";
 import MemoryDriver from "./engine/core/interop/MemoryDriver.ts";
 import FileSystemDriver from "./engine/core/interop/FileSystemDriver.ts";
 import KeyboardDriver from "./engine/core/interop/KeyboardDriver.ts";
@@ -51,13 +53,14 @@ export default class Openpkw extends CanvasApplication {
 	private lastKeyPressTime: number;
 	private fpsCounter: BrowserFPSCounter;
 
-	public readonly tileRegistry: TileRegistry;
-	public readonly propRegistry: PropRegistry;
-	public readonly spriteRegistry: SpriteRegistry;
-	public readonly programRegistry: ProgramRegistry;
-	public readonly tileMapRegistry: TileMapRegistry;
-	public player: Nullable<LivingEntity>;
-	public controller: Nullable<MovementController>;
+	private readonly tileRegistry: TileRegistry;
+	private readonly propRegistry: PropRegistry;
+	private readonly spriteRegistry: SpriteRegistry;
+	private readonly programRegistry: ProgramRegistry;
+	private readonly tileMapRegistry: TileMapRegistry;
+	private readonly livingEntityList: LivingEntity[];
+	private player: Nullable<LivingEntity>;
+	private playerController: Nullable<MovementController>;
 
 	private constructor() {
 		super(CanvasApplication.ADAPTIVE_RESOLUTION(0.6), true);
@@ -75,8 +78,9 @@ export default class Openpkw extends CanvasApplication {
 		this.spriteRegistry = new SpriteRegistry();
 		this.programRegistry = new ProgramRegistry();
 		this.tileMapRegistry = new TileMapRegistry();
+		this.livingEntityList = new Array<LivingEntity>();
 		this.player = null;
-		this.controller = null;
+		this.playerController = null;
 	}
 
 	public override onReady(): void {
@@ -92,9 +96,10 @@ export default class Openpkw extends CanvasApplication {
 		this.initAudio();
 		this.fpsCounter.appendToBody();
 
-		this.player = new LivingEntity(this.spriteRegistry, "player");
-		this.player.getPosition().set(8, 0, 27);
-		this.controller = new MovementController(this.keyboard, this.player, MovementController.Configuration.ARROWS());
+		this.createLivingEntity("npc_0", new Vector3d(8, 0, 29));
+		this.createLivingEntity("npc_1", new Vector3d(11, 0, 28));
+		this.player = this.createLivingEntity("player", new Vector3d(8, 0, 27));
+		this.playerController = new MovementController(this.keyboard, this.player, MovementController.Configuration.ARROWS());
 	}
 
 	public override onClientResize(width: number, height: number): void {
@@ -139,6 +144,26 @@ export default class Openpkw extends CanvasApplication {
 		return this.time;
 	}
 
+	public getTileRegistry(): TileRegistry {
+		return this.tileRegistry;
+	}
+
+	public getSpriteRegistry(): SpriteRegistry {
+		return this.spriteRegistry;
+	}
+
+	public getPropRegistry(): PropRegistry {
+		return this.propRegistry;
+	}
+
+	public getProgramRegistry(): ProgramRegistry {
+		return this.programRegistry;
+	}
+
+	public getLivingEntityList(): LivingEntity[] {
+		return this.livingEntityList;
+	}
+
 	private update(): void {
 		if (this.renderer == null) {
 			return;
@@ -160,13 +185,25 @@ export default class Openpkw extends CanvasApplication {
 			this.time += 1;
 		}
 
-		if (this.player != null && this.controller != null) {
+		if (this.player != null && this.playerController != null) {
 			const targetPosition: Vector3d = this.player.getPosition().clone().mul(0.25);
 			const cameraPosition: Vector3d = targetPosition.clone().addWith(Openpkw.PLAYER_CAMERA_OFFSET);
 
-			this.controller.update();
+			this.playerController.update();
 			this.player.update(this.getTimeProvider());
 			this.renderer.getCamera().lookAt(cameraPosition, targetPosition);
+		}
+
+		for (const entity of this.livingEntityList) {
+			if (entity === this.player) {
+				continue;
+			}
+
+			entity.update(this.getTimeProvider());
+
+			if (Random.int(0, 1024) == 0) {
+				entity.face(Direction2d.rotateClockwise(entity.getDirection()));
+			}
 		}
 
 		this.renderer.draw(this.time);
@@ -198,7 +235,15 @@ export default class Openpkw extends CanvasApplication {
 		audio.src = "./resources/music/track/track_1.mp3";
 		audio.loop = true;
 		audio.style.display = "none";
-		void audio.play();
+		//void audio.play();
+	}
+
+	private createLivingEntity(spriteBaseName: string, initialPosition: Vector3d): LivingEntity {
+		const entity: LivingEntity = new LivingEntity(this.spriteRegistry, spriteBaseName);
+
+		entity.getPosition().setWith(initialPosition);
+		this.livingEntityList.push(entity);
+		return entity;
 	}
 
 	static {

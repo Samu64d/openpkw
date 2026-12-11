@@ -14,8 +14,8 @@ import ActionCommand from "./ActionCommand.ts";
 export default class ActionExecutor {
 
 	private static computeTargetPosition(command: ActionCommand, originPosition: Vector3d): Vector3d {
-		const direction: Direction3d = Direction2d.get3d(command.getDirection());
-		const directionVector: Vector3d = Direction3d.getVector(direction).negateZ();
+		const direction: Direction3d = Direction2d.to3d(command.getDirection());
+		const directionVector: Vector3d = Direction3d.toVector(direction).negateZ();
 		const offsetVector: Vector3d = directionVector.mul(command.getStepCount());
 
 		return originPosition.clone().addWith(offsetVector);

@@ -59,7 +59,7 @@ namespace Sprite {
 				throw new InvalidOperationException("Texture name was not provided");
 			}
 
-			const model: Mesh = Mesh.PLANE(0.35, 0.35);
+			const model: Mesh = Mesh.PLANE(0.3, 0.3);
 			const texture: Image = ResourceFile.loadTexture(this.textureName, this.groupName);
 			const spritesheetSlicer: SpritesheetImageSlicer = new SpritesheetImageSlicer(this.atlasElementSize, SpritesheetImageSlicer.LayoutOrder.ROW_MAJOR);
 			let textureList: Image[] = spritesheetSlicer.slice(texture);
