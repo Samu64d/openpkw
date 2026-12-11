@@ -58,7 +58,6 @@ export default class ActionExecutor {
 
 		if (this.startTime == -1) {
 			this.startTime = currentTime;
-			return;
 		}
 
 		const stepCount: number = this.command.getStepCount();
