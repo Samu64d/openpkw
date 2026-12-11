@@ -115,7 +115,6 @@ export default class FilterDecoder extends SingleValueDecoder<ByteBuffer, ByteBu
 
 							dest.set(destIndex, value & 0xFF);
 						}
-
 						break;
 					}
 				case filterType == FilterType.PAETH:
@@ -138,7 +137,6 @@ export default class FilterDecoder extends SingleValueDecoder<ByteBuffer, ByteBu
 
 							dest.set(destIndex, value & 0xFF);
 						}
-
 						break;
 					}
 				default:

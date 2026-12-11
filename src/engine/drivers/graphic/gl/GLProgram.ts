@@ -53,6 +53,7 @@ class GLProgram implements Disposable.Target {
 		if (this.linkingStatus != GLProgram.LinkingStatus.UNLINKED) {
 			return;
 		}
+
 		this.contextManager.getContext().linkProgram(this.programObject);
 		this.updateLinkingStatus();
 	}

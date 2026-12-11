@@ -10,7 +10,7 @@ interface MapDefinition {
 
 	props: MapDefinition.Prop[];
 
-};
+}
 
 namespace MapDefinition {
 

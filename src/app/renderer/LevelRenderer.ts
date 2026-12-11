@@ -195,7 +195,7 @@ export default class LevelRenderer {
 		program.link();
 
 		if (program.getLinkingStatus() == GLProgram.LinkingStatus.FAILED) {
-			throw new Exception(program.getLinkingError() ?? "Failed to linking program: unknown error");
+			throw new Exception(program.getLinkingError() ?? "Failed to link program: unknown error");
 		}
 
 		uploadedVertexShader.dispose();

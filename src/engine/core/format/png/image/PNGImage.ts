@@ -42,7 +42,7 @@ export default class PNGImage {
 
 	public toRGBA8(): ByteBuffer {
 		switch (this.colorType) {
-			case ColorType.GREYSCALE:
+			case ColorType.GRAYSCALE:
 				{
 					this.decodeGrayscale();
 					break;
@@ -57,7 +57,7 @@ export default class PNGImage {
 					this.decodeIndexed();
 					break;
 				}
-			case ColorType.ALPHA_GREYSCALE:
+			case ColorType.ALPHA_GRAYSCALE:
 				{
 					this.decodeAlphaGrayscale();
 					break;

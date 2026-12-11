@@ -81,7 +81,7 @@ export default class ActionExecutor {
 		this.target.setDirection(this.command.getDirection());
 	}
 
-	public hasFinish(): boolean {
+	public hasFinished(): boolean {
 		return this.endTime != -1;
 	}
 

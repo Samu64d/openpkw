@@ -33,7 +33,7 @@ export default class Bootstrap extends ApplicationBootstrapper {
 
 	private static readonly APPLICATION_CONTENT: ApplicationContents = ApplicationContents.BUILD_FOR(CanvasApplication, "./lib/Renderer.js");
 
-	private static readonly WEB_VIEW_CACHE_PATH: string = "/AppData/local/Openpkw/WebViewCache";
+	private static readonly WEB_VIEW_CACHE_PATH: string = "/AppData/Local/Openpkw/WebViewCache";
 
 	private constructor() {
 		super(Bootstrap.MAIN_WINDOW_BUILD_CONFIG, Bootstrap.APPLICATION_CONTENT, Bootstrap.WEB_VIEW_CACHE_PATH);

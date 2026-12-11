@@ -57,6 +57,7 @@ abstract class GLShader implements Disposable.Target {
 		if (this.compilationStatus != GLShader.CompilationStatus.UNCOMPILED) {
 			return;
 		}
+
 		this.contextManager.getContext().compileShader(this.shaderObject);
 		this.updateCompilationStatus();
 	}

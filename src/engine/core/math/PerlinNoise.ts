@@ -73,7 +73,7 @@ export default class PerlinNoise {
 	}
 
 	public getValueAt(x: number, y: number, z: number): number {
-		// We simulate a zoom effect simply multipling by a scalar factor
+		// We simulate a zoom effect simply multiplying by a scalar factor
 		x = (x * this.zoom) % PerlinNoise.GRID_SIZE;
 		y = (y * this.zoom) % PerlinNoise.GRID_SIZE;
 		z = (z * this.zoom) % PerlinNoise.GRID_SIZE;

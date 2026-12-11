@@ -140,12 +140,12 @@ class ElectronWindow implements Disposable.Target, EventEmitter<Record<any, Elec
 		this.windowObject.setOpacity(opacity);
 	}
 
-	public isFullScreenable(): boolean {
+	public isFullscreenable(): boolean {
 		return this.windowObject.isFullScreenable();
 	}
 
-	public setFullScreenable(fullScreenable: boolean): void {
-		this.windowObject.setFullScreenable(fullScreenable);
+	public setFullscreenable(fullscreenable: boolean): void {
+		this.windowObject.setFullScreenable(fullscreenable);
 	}
 
 	public isMinimizable(): boolean {
@@ -209,12 +209,12 @@ class ElectronWindow implements Disposable.Target, EventEmitter<Record<any, Elec
 		this.windowObject.focus();
 	}
 
-	public addWebContentsView(webContentView: ElectronWebContentsView): void {
-		this.windowObject.contentView.addChildView(webContentView.getWebContentsViewObject());
+	public addWebContentsView(webContentsView: ElectronWebContentsView): void {
+		this.windowObject.contentView.addChildView(webContentsView.getWebContentsViewObject());
 	}
 
-	public removeWebContentsView(webContentView: ElectronWebContentsView): void {
-		this.windowObject.contentView.removeChildView(webContentView.getWebContentsViewObject());
+	public removeWebContentsView(webContentsView: ElectronWebContentsView): void {
+		this.windowObject.contentView.removeChildView(webContentsView.getWebContentsViewObject());
 	}
 
 	public registerEventListener(eventName: any, listener: EventListener<Electron.Event>): void {

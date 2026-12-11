@@ -52,7 +52,7 @@ export default class ActionCommandDispatcher {
 
 		this.currentHandler.update(time);
 
-		if (this.currentHandler.hasFinish() == true) {
+		if (this.currentHandler.hasFinished() == true) {
 			this.hasPendingFinish = true;
 		}
 	}

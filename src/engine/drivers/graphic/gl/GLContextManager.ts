@@ -75,6 +75,7 @@ export default class GLContextManager {
 		if (this.hasBufferBound(type, buffer) == true) {
 			return;
 		}
+
 		this.context.bindBuffer(type, buffer);
 		this.boundBufferMap.set(type, buffer);
 	}
@@ -83,6 +84,7 @@ export default class GLContextManager {
 		if (this.hasBufferBound(type, buffer) == false) {
 			return;
 		}
+
 		this.context.bindBuffer(type, null);
 		this.boundBufferMap.set(type, null);
 	}
@@ -95,6 +97,7 @@ export default class GLContextManager {
 		if (this.hasVertexArrayBound(vertexArray) == true) {
 			return;
 		}
+
 		this.context.bindVertexArray(vertexArray);
 		this.boundVertexArray = vertexArray;
 	}
@@ -103,6 +106,7 @@ export default class GLContextManager {
 		if (this.hasVertexArrayBound(vertexArray) == false) {
 			return;
 		}
+
 		this.context.bindVertexArray(null);
 		this.boundVertexArray = null;
 	}
@@ -119,6 +123,7 @@ export default class GLContextManager {
 		if (this.hasTextureBound(type, texture) == true) {
 			return;
 		}
+
 		this.context.bindTexture(type, texture);
 		this.boundTextureMap.set(type, texture);
 	}
@@ -127,6 +132,7 @@ export default class GLContextManager {
 		if (this.hasTextureBound(type, texture) == false) {
 			return;
 		}
+
 		this.context.bindTexture(type, null);
 		this.boundTextureMap.set(type, null);
 	}
@@ -135,6 +141,7 @@ export default class GLContextManager {
 		if (this.hasProgramBound(program) == true) {
 			return;
 		}
+
 		this.context.useProgram(program);
 		this.boundProgram = program;
 	}
@@ -143,6 +150,7 @@ export default class GLContextManager {
 		if (this.hasProgramBound(program) == false) {
 			return;
 		}
+
 		this.context.useProgram(null);
 		this.boundProgram = null;
 	}

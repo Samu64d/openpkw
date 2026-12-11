@@ -24,9 +24,9 @@ export default class tRNSChunkDecoder extends ChunkDecoder<tRNSData> {
 	public override decode(): tRNSData {
 		const size: number = this.chunk.getSize();
 
-		if (this.colorType == ColorType.ALPHA_GREYSCALE || this.colorType == ColorType.ALPHA_TRUECOLOR) {
+		if (this.colorType == ColorType.ALPHA_GRAYSCALE || this.colorType == ColorType.ALPHA_TRUECOLOR) {
 			throw new CodecException("tRNS chunk cannot appear for color type 4 or 6");
-		} else if (this.colorType == ColorType.GREYSCALE && size != 2) {
+		} else if (this.colorType == ColorType.GRAYSCALE && size != 2) {
 			throw new CodecException("tRNS chunk size must be 2 bytes for color type 0 but got " + size.toString());
 		} else if (this.colorType == ColorType.TRUECOLOR && size != 6) {
 			throw new CodecException("tRNS chunk size must be 6 bytes for color type 2 but got " + size.toString());

@@ -180,7 +180,7 @@ export default class StringByteDecoder implements Decoder<BaseByteBuffer, string
 
 	private decodeUtf16LE(source: BaseByteBuffer): string {
 		if (source.getCapacity() % 2 != 0) {
-			throw new CodecException("Buffer capacity is not valid for decode UTF-16LE. Capacity must be a multiple of 2");
+			throw new CodecException("Buffer capacity is not valid to decode UTF-16LE. Capacity must be a multiple of 2");
 		}
 
 		const src: Spannable = source.unsafeGetSourceView();

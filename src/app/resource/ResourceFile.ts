@@ -40,7 +40,7 @@ export default class ResourceFile {
 		try {
 			return new PNGDecoder(byteBuffer).decode();
 		} catch (e: unknown) {
-			throw new Exception("Canno load texture from file", e);
+			throw new Exception("Cannot load texture from file", e);
 		} finally {
 			byteBuffer.dispose();
 		}
@@ -52,7 +52,7 @@ export default class ResourceFile {
 		try {
 			return new OBJDecoder(byteBuffer).decode();
 		} catch (e: unknown) {
-			throw new Exception("Canno load model from file", e);
+			throw new Exception("Cannot load model from file", e);
 		} finally {
 			byteBuffer.dispose();
 		}
@@ -64,7 +64,7 @@ export default class ResourceFile {
 		try {
 			return new StringByteDecoder().decode(byteBuffer);
 		} catch (e: unknown) {
-			throw new Exception("Canno load vertex shader from file", e);
+			throw new Exception("Cannot load vertex shader from file", e);
 		} finally {
 			byteBuffer.dispose();
 		}
@@ -76,7 +76,7 @@ export default class ResourceFile {
 		try {
 			return new StringByteDecoder().decode(byteBuffer);
 		} catch (e: unknown) {
-			throw new Exception("Canno load fragment shader from file", e);
+			throw new Exception("Cannot load fragment shader from file", e);
 		} finally {
 			byteBuffer.dispose();
 		}
@@ -88,7 +88,7 @@ export default class ResourceFile {
 		try {
 			return new JSONDecoder(byteBuffer).decode() as MapDefinition;
 		} catch (e: unknown) {
-			throw new Exception("Canno load map from file", e);
+			throw new Exception("Cannot load map from file", e);
 		} finally {
 			byteBuffer.dispose();
 		}

@@ -121,6 +121,7 @@ export default class PNGDecoder extends SingleValueDecoder<ByteBuffer, Image> {
 				if (idatAccum != 0) {
 					idatAccum = -1;
 				}
+
 				this.unknownChunkList.push(chunk);
 			}
 		}
@@ -162,7 +163,7 @@ export default class PNGDecoder extends SingleValueDecoder<ByteBuffer, Image> {
 
 	private composeImage(): Image {
 		if (this.ihdrData == null || this.idatData == null) {
-			throw new CodecException("Some critical chunk were missing");
+			throw new CodecException("Some critical chunks were missing");
 		}
 
 		const width: number = this.ihdrData.getWidth();
