@@ -62,6 +62,13 @@ namespace ClassType {
 		return Array.from(methodNameSet);
 	}
 
+	export function setName<T extends object>(classType: ClassType<T>, name: string): void {
+		Object.defineProperty(classType, "name", {
+			value: name,
+			configurable: true
+		});
+	}
+
 }
 
 export default ClassType;

@@ -14,16 +14,20 @@ class ConstructorAfterReturningAdvice<T extends ClassType<object>> extends Const
 
 	public override wrap(classType: T): T {
 		const action: ConstructorAction<InstanceType<T>> = this.action;
-
-		return class extends classType {
+		const wrappedClassType: T = class extends classType {
 
 			public constructor(...args: any[]) {
 				super(...args);
 
-				action.call(this as InstanceType<T>);
+				if (new.target === wrappedClassType) {
+					action.call(this as InstanceType<T>);
+				}
 			}
 
 		} as T;
+
+		ClassType.setName(wrappedClassType, classType.name);
+		return wrappedClassType;
 	}
 
 }
