@@ -20,8 +20,8 @@ namespace Spannable {
 			return;
 		}
 
-		for (let i: number = sourceStartIndex; i < sourceEndIndex; i++) {
-			destination[destinationStartIndex + i] = source[i];
+		for (let i: number = 0; i < sourceEndIndex - sourceStartIndex; i++) {
+			destination[destinationStartIndex + i] = source[sourceStartIndex + i];
 		}
 	}
 
