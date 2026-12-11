@@ -230,6 +230,8 @@ export default class Openpkw extends CanvasApplication {
 		this.renderer.init();
 		this.lastUpdateTime = this.getTimeProvider().now();
 		this.browserWindow.requestAnimationFrame(this.update.bind(this));
+
+		this.logger.info("Requesting update frame completed");
 	}
 
 	/**
