@@ -22,7 +22,6 @@ export default class Bootstrap extends ApplicationBootstrapper {
 
 	private static instance: Nullable<Bootstrap> = null;
 
-
 	private static readonly MAIN_WINDOW_BUILD_CONFIG: Partial<ElectronWindow.BuildConfig> = {
 		width: 700,
 		height: 500,

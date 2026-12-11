@@ -4,13 +4,14 @@
 
 import Supplier from "../../engine/core/common/Supplier.ts";
 import KeyboardDriver from "../../engine/core/interop/KeyboardDriver.ts";
+import Direction2d from "../../engine/core/math/geometry/Direction2d.ts";
 import Record from "../../engine/core/reflection/decorators/Record.ts";
 import Action from "./action/Action.ts";
 import LivingEntity from "./LivingEntity.ts";
 
 class MovementController {
 
-	private static readonly LONG_PRESS_DELAY_TIME: number = 75;
+	private static readonly LONG_PRESS_DELAY_TIME: number = 60;
 
 	private readonly keyboard: KeyboardDriver;
 	private readonly target: LivingEntity;
@@ -20,6 +21,34 @@ class MovementController {
 		this.keyboard = keyboard;
 		this.target = target;
 		this.configuration = configuration;
+	}
+
+	public update(): void {
+		if (this.target.getCurrentAction() != Action.NONE) {
+			return;
+		}
+
+		const moveNorthKey: string = this.configuration.getMoveNorthKey();
+		const moveEastKey: string = this.configuration.getMoveEastKey();
+		const moveSouthKey: string = this.configuration.getMoveSouthKey();
+		const moveWestKey: string = this.configuration.getMoveWestKey();
+		const sprintKey: string = this.configuration.getSprintKey();
+
+		if (this.checkForTriggerMovement(moveNorthKey, sprintKey, Direction2d.NORTH) == true) {
+			return;
+		}
+
+		if (this.checkForTriggerMovement(moveEastKey, sprintKey, Direction2d.EAST) == true) {
+			return;
+		}
+
+		if (this.checkForTriggerMovement(moveSouthKey, sprintKey, Direction2d.SOUTH) == true) {
+			return;
+		}
+
+		if (this.checkForTriggerMovement(moveWestKey, sprintKey, Direction2d.WEST) == true) {
+			return;
+		}
 	}
 
 	private getKeyPressType(key: string): MovementController.PressType {
@@ -34,55 +63,26 @@ class MovementController {
 		return MovementController.PressType.SHORT;
 	}
 
-	public update(): void {
-		if (this.target.getCurrentAction() != Action.NONE) {
-			return;
-		}
-
-		const moveNorthKey: string = this.configuration.getMoveNorthKey();
-		const moveEastKey: string = this.configuration.getMoveEastKey();
-		const moveSouthKey: string = this.configuration.getMoveSouthKey();
-		const moveWestKey: string = this.configuration.getMoveWestKey();
-		const sprintKey: string = this.configuration.getSprintKey();
-		const moveNorthKeyPressType: MovementController.PressType = this.getKeyPressType(moveNorthKey);
-		const moveEastKeyPressType: MovementController.PressType = this.getKeyPressType(moveEastKey);
-		const moveSouthKeyPressType: MovementController.PressType = this.getKeyPressType(moveSouthKey);
-		const moveWestKeyPressType: MovementController.PressType = this.getKeyPressType(moveWestKey);
+	private checkForTriggerMovement(moveKey: string, sprintKey: string, direction: Direction2d): boolean {
+		const moveKeyPressType: MovementController.PressType = this.getKeyPressType(moveKey);
 		const sprintKeyPressType: MovementController.PressType = this.getKeyPressType(sprintKey);
 
-		if (moveNorthKeyPressType == MovementController.PressType.SHORT) {
-			this.target.faceNorth();
-		} else if (moveNorthKeyPressType == MovementController.PressType.LONG) {
-			if (sprintKeyPressType == MovementController.PressType.NONE) {
-				this.target.stepWalkNorth();
-			} else {
-				this.target.stepRunNorth();
-			}
-		} else if (moveEastKeyPressType == MovementController.PressType.SHORT) {
-			this.target.faceEast();
-		} else if (moveEastKeyPressType == MovementController.PressType.LONG) {
-			if (sprintKeyPressType == MovementController.PressType.NONE) {
-				this.target.stepWalkEast();
-			} else {
-				this.target.stepRunEast();
-			}
-		} else if (moveSouthKeyPressType == MovementController.PressType.SHORT) {
-			this.target.faceSouth();
-		} else if (moveSouthKeyPressType == MovementController.PressType.LONG) {
-			if (sprintKeyPressType == MovementController.PressType.NONE) {
-				this.target.stepWalkSouth();
-			} else {
-				this.target.stepRunSouth();
-			}
-		} else if (moveWestKeyPressType == MovementController.PressType.SHORT) {
-			this.target.faceWest();
-		} else if (moveWestKeyPressType == MovementController.PressType.LONG) {
-			if (sprintKeyPressType == MovementController.PressType.NONE) {
-				this.target.stepWalkWest();
-			} else {
-				this.target.stepRunWest();
-			}
+		if (moveKeyPressType == MovementController.PressType.SHORT) {
+			this.target.face(direction);
+			return true;
 		}
+
+		if (moveKeyPressType == MovementController.PressType.LONG) {
+			if (sprintKeyPressType == MovementController.PressType.NONE) {
+				this.target.stepWalk(direction);
+			} else {
+				this.target.stepRun(direction);
+			}
+
+			return true;
+		}
+
+		return false;
 	}
 
 }

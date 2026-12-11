@@ -23,11 +23,11 @@ export default class LivingEntity extends Entity {
 
 	private static readonly SPRITE_ANIMATION_FRAME_TIME: number = 150;
 
-	private queuedActions: ActionCommandQueue;
-	private actionDispather: ActionCommandDispatcher;
+	private readonly queuedActions: ActionCommandQueue;
+	private readonly actionDispather: ActionCommandDispatcher;
 	private readonly spriteList: SpriteRegistry;
 	private readonly spriteBaseName: string;
-	private spriteAnimation: FrameAnimation;
+	private readonly spriteAnimation: FrameAnimation;
 
 	public constructor(spriteList: SpriteRegistry, spriteBaseName: string) {
 		super();

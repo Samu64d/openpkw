@@ -94,7 +94,7 @@ export default class Openpkw extends CanvasApplication {
 
 		this.player = new LivingEntity(this.spriteRegistry, "player");
 		this.player.getPosition().set(8, 0, 27);
-		this.controller = new MovementController(this.keyboard, this.player, MovementController.Configuration.WASD());
+		this.controller = new MovementController(this.keyboard, this.player, MovementController.Configuration.ARROWS());
 	}
 
 	public override onClientResize(width: number, height: number): void {
@@ -161,12 +161,11 @@ export default class Openpkw extends CanvasApplication {
 		}
 
 		if (this.player != null && this.controller != null) {
-			this.controller.update();
-			this.player.update(this.getTimeProvider());
-
 			const targetPosition: Vector3d = this.player.getPosition().clone().mul(0.25);
 			const cameraPosition: Vector3d = targetPosition.clone().addWith(Openpkw.PLAYER_CAMERA_OFFSET);
 
+			this.controller.update();
+			this.player.update(this.getTimeProvider());
 			this.renderer.getCamera().lookAt(cameraPosition, targetPosition);
 		}
 
