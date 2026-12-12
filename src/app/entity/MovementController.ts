@@ -24,31 +24,34 @@ class MovementController {
 	}
 
 	public update(): void {
-		if (this.target.getCurrentAction() != Action.NONE) {
+		if (this.canBeUpdated() == false) {
 			return;
 		}
 
-		const moveNorthKey: string = this.configuration.getMoveNorthKey();
-		const moveEastKey: string = this.configuration.getMoveEastKey();
-		const moveSouthKey: string = this.configuration.getMoveSouthKey();
-		const moveWestKey: string = this.configuration.getMoveWestKey();
-		const sprintKey: string = this.configuration.getSprintKey();
+		const northDirectionKey: string = this.configuration.getNorthDirectionKey();
+		const eastDirectionKey: string = this.configuration.getEastDirectionKey();
+		const southDirectionKey: string = this.configuration.getSouthDirectionKey();
+		const westDirectionKey: string = this.configuration.getWestDirectionKey();
 
-		if (this.checkForTriggerMovement(moveNorthKey, sprintKey, Direction2d.NORTH) == true) {
+		if (this.checkAndTryProcessFor(northDirectionKey, Direction2d.NORTH) == true) {
 			return;
 		}
 
-		if (this.checkForTriggerMovement(moveEastKey, sprintKey, Direction2d.EAST) == true) {
+		if (this.checkAndTryProcessFor(eastDirectionKey, Direction2d.EAST) == true) {
 			return;
 		}
 
-		if (this.checkForTriggerMovement(moveSouthKey, sprintKey, Direction2d.SOUTH) == true) {
+		if (this.checkAndTryProcessFor(southDirectionKey, Direction2d.SOUTH) == true) {
 			return;
 		}
 
-		if (this.checkForTriggerMovement(moveWestKey, sprintKey, Direction2d.WEST) == true) {
+		if (this.checkAndTryProcessFor(westDirectionKey, Direction2d.WEST) == true) {
 			return;
 		}
+	}
+
+	private canBeUpdated(): boolean {
+		return this.target.guessNextAction() == Action.NONE;
 	}
 
 	private getKeyPressType(key: string): MovementController.PressType {
@@ -63,8 +66,9 @@ class MovementController {
 		return MovementController.PressType.SHORT;
 	}
 
-	private checkForTriggerMovement(moveKey: string, sprintKey: string, direction: Direction2d): boolean {
-		const moveKeyPressType: MovementController.PressType = this.getKeyPressType(moveKey);
+	private checkAndTryProcessFor(directionKey: string, direction: Direction2d): boolean {
+		const sprintKey: string = this.configuration.getSprintKey();
+		const moveKeyPressType: MovementController.PressType = this.getKeyPressType(directionKey);
 		const sprintKeyPressType: MovementController.PressType = this.getKeyPressType(sprintKey);
 
 		if (moveKeyPressType == MovementController.PressType.SHORT) {
@@ -106,34 +110,34 @@ namespace MovementController {
 			return new Configuration("KeyW", "KeyD", "KeyS", "KeyA", "ShiftLeft");
 		};
 
-		private readonly moveNorthKey: string;
-		private readonly moveEastKey: string;
-		private readonly moveSouthKey: string;
-		private readonly moveWestKey: string;
+		private readonly northDirectionKey: string;
+		private readonly eastDirectionKey: string;
+		private readonly southDirectionKey: string;
+		private readonly westDirectionKey: string;
 		private readonly sprintKey: string;
 
-		public constructor(moveNorthKey: string, moveEastKey: string, moveSouthKey: string, moveWestKey: string, sprintKey: string) {
-			this.moveNorthKey = moveNorthKey;
-			this.moveEastKey = moveEastKey;
-			this.moveSouthKey = moveSouthKey;
-			this.moveWestKey = moveWestKey;
+		public constructor(northDirectionKey: string, eastDirectionKey: string, southDirectionKey: string, westDirectionKey: string, sprintKey: string) {
+			this.northDirectionKey = northDirectionKey;
+			this.eastDirectionKey = eastDirectionKey;
+			this.southDirectionKey = southDirectionKey;
+			this.westDirectionKey = westDirectionKey;
 			this.sprintKey = sprintKey;
 		}
 
-		public getMoveNorthKey(): string {
-			return this.moveNorthKey;
+		public getNorthDirectionKey(): string {
+			return this.northDirectionKey;
 		}
 
-		public getMoveEastKey(): string {
-			return this.moveEastKey;
+		public getEastDirectionKey(): string {
+			return this.eastDirectionKey;
 		}
 
-		public getMoveSouthKey(): string {
-			return this.moveSouthKey;
+		public getSouthDirectionKey(): string {
+			return this.southDirectionKey;
 		}
 
-		public getMoveWestKey(): string {
-			return this.moveWestKey;
+		public getWestDirectionKey(): string {
+			return this.westDirectionKey;
 		}
 
 		public getSprintKey(): string {

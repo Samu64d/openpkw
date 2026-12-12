@@ -233,6 +233,11 @@ export default class LevelRenderer {
 		const modelViewLocation = this.context.getUniformLocation(program.getProgramObject(), "modelView");
 		const vao: GLVertexArray = this.modelMap.get(modelName) as GLVertexArray;
 		const texture: GLTexture = (this.modelTextureListMap.get(modelName) as GLTexture[])[textureIndex];
+
+		if (texture == null) {
+			throw new Exception("Cannot retrive texture frame with index " + textureIndex.toString());
+		}
+
 		const elementType: GLenum = this.debugLines ? this.context.LINE_STRIP : this.context.TRIANGLES;
 
 		program.use();

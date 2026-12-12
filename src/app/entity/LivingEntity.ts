@@ -21,7 +21,7 @@ export default class LivingEntity extends Entity {
 
 	public static readonly RUN_STEP_TIME: number = 250;
 
-	private static readonly SPRITE_ANIMATION_FRAME_TIME: number = 150;
+	private static readonly SPRITE_ANIMATION_FRAME_TIME: number = 100;
 
 	private readonly queuedActions: ActionCommandQueue;
 	private readonly actionDispatcher: ActionCommandDispatcher;
@@ -59,6 +59,16 @@ export default class LivingEntity extends Entity {
 		}
 
 		return actionExecutor.getCommand().getAction();
+	}
+
+	public guessNextAction(): Action {
+		const actionExecutor: Nullable<ActionExecutor> = this.actionDispatcher.getCurrentHandler();
+
+		if ((this.queuedActions.getLength() == 1 && this.actionDispatcher.hasPendingNext() == true) || actionExecutor == null) {
+			return Action.NONE;
+		}
+
+		return this.getCurrentAction();
 	}
 
 	public face(direction: Direction2d): void {

@@ -13,6 +13,10 @@ export default class ActionCommandQueue {
 		this.actionList = new Array<ActionCommand>();
 	}
 
+	public getLength(): number {
+		return this.actionList.length;
+	}
+
 	public isEmpty(): boolean {
 		return this.actionList.length == 0;
 	}

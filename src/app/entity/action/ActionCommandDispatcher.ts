@@ -14,13 +14,13 @@ export default class ActionCommandDispatcher {
 	private readonly target: LivingEntity;
 	private readonly actionCommandQueue: ActionCommandQueue;
 	private currentHandler: Nullable<ActionExecutor>;
-	private hasPendingFinish: boolean;
+	private pendingNext: boolean;
 
 	public constructor(target: LivingEntity, actionCommandQueue: ActionCommandQueue) {
 		this.target = target;
 		this.actionCommandQueue = actionCommandQueue;
 		this.currentHandler = null;
-		this.hasPendingFinish = false;
+		this.pendingNext = false;
 	}
 
 	public getTarget(): LivingEntity {
@@ -39,21 +39,28 @@ export default class ActionCommandDispatcher {
 		return this.currentHandler;
 	}
 
+	public hasPendingNext(): boolean {
+		return this.pendingNext;
+	}
+
 	public update(time: TimeProvider): void {
-		if (this.currentHandler == null || this.hasPendingFinish == true) {
+		if (this.pendingNext == true) {
+			this.currentHandler = null;
+			this.pendingNext = false;
+		}
+
+		if (this.currentHandler == null) {
 			this.currentHandler = this.dispatchNext();
 
 			if (this.currentHandler == null) {
 				return;
 			}
-
-			this.hasPendingFinish = false;
 		}
 
 		this.currentHandler.update(time);
 
 		if (this.currentHandler.hasFinished() == true) {
-			this.hasPendingFinish = true;
+			this.pendingNext = true;
 		}
 	}
 

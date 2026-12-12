@@ -54,6 +54,10 @@ export default class ActionExecutor {
 	}
 
 	public update(time: TimeProvider): void {
+		if (this.hasFinished() == true) {
+			return;
+		}
+
 		const currentTime: number = time.now();
 
 		if (this.startTime == -1) {
