@@ -13,6 +13,11 @@ export default class TileRegistry extends ResourceRegistry<Tile> {
 		.withTexture("grass")
 		.withTextureAtlasing(16);
 
+	public static readonly SHADOW: Tile.TileBuilder = Tile.BUILDER()
+		.withName("shadow")
+		.withModel("plain_overlay")
+		.withTexture("shadow");
+
 	public static readonly GRASS_SPIKE: Tile.TileBuilder = Tile.BUILDER()
 		.withName("grass_spike")
 		.withModel("plain_overlay")
@@ -93,6 +98,7 @@ export default class TileRegistry extends ResourceRegistry<Tile> {
 
 	public static registerAll(tileRegistry: TileRegistry): void {
 		tileRegistry.register(TileRegistry.GRASS);
+		tileRegistry.register(TileRegistry.SHADOW);
 		tileRegistry.register(TileRegistry.GRASS_SPIKE);
 		tileRegistry.register(TileRegistry.WHITE_FLOWERS);
 		tileRegistry.register(TileRegistry.CLIFF_STRAIGHT);

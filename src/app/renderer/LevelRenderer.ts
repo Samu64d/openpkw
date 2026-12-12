@@ -280,9 +280,9 @@ export default class LevelRenderer {
 
 	private drawSprite(spriteName: string, xPos: number, yPos: number, zPos: number, frameIndex: number = 0): void {
 		const step: number = 0.25;
-		const modelXPos: number = (xPos - step) * step;
+		const modelXPos: number = (xPos - 0.6) * step;
 		const modelYPos: number = yPos * step + 0.12;
-		const modelZPos: number = zPos * step;
+		const modelZPos: number = (zPos + 0.4) * step;
 		let modelView: number[] = translate(modelXPos, modelYPos, modelZPos);
 
 		this.drawModel(spriteName, modelView, frameIndex);
@@ -341,6 +341,7 @@ export default class LevelRenderer {
 			const zPos: number = position.getZ();
 			const frameIndex: number = entity.getSpriteTextureIndex();
 
+			this.drawTile("shadow", xPos, yPos, zPos);
 			this.drawSprite(spriteName, xPos, yPos, zPos, frameIndex);
 		}
 	}
