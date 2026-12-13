@@ -1,5 +1,5 @@
 //
-// CanvasApplication.ts
+// BrowserCanvasApplication.ts
 //
 
 import Nullable from "../core/common/Nullable.ts";
@@ -8,14 +8,14 @@ import BiFunction from "../core/common/BiFunction.ts";
 import Exception from "../core/exception/Exception.ts";
 import BrowserApplication from "./BrowserApplication.ts";
 
-abstract class CanvasApplication extends BrowserApplication {
+abstract class BrowserCanvasApplication extends BrowserApplication {
 
-	public static readonly FIXED_RESOLUTION: BiFunction<number, number, CanvasApplication.ResolutionAdapter> = (width: number, height: number): CanvasApplication.ResolutionAdapter => {
-		return new CanvasApplication.FixedResolutionAdapter(width, height);
+	public static readonly FIXED_RESOLUTION: BiFunction<number, number, BrowserCanvasApplication.ResolutionAdapter> = (width: number, height: number): BrowserCanvasApplication.ResolutionAdapter => {
+		return new BrowserCanvasApplication.FixedResolutionAdapter(width, height);
 	};
 
-	public static readonly ADAPTIVE_RESOLUTION: Function<number, CanvasApplication.ResolutionAdapter> = (scaleFactor: number): CanvasApplication.ResolutionAdapter => {
-		return new CanvasApplication.AdaptiveResolutionAdapter(scaleFactor);
+	public static readonly ADAPTIVE_RESOLUTION: Function<number, BrowserCanvasApplication.ResolutionAdapter> = (scaleFactor: number): BrowserCanvasApplication.ResolutionAdapter => {
+		return new BrowserCanvasApplication.AdaptiveResolutionAdapter(scaleFactor);
 	};
 
 	private static readonly DEFAULT_CANVAS_CONTEXT_ATTRIBUTES: WebGLContextAttributes = {
@@ -24,12 +24,12 @@ abstract class CanvasApplication extends BrowserApplication {
 		powerPreference: "high-performance"
 	};
 
-	private resolutionAdapter: CanvasApplication.ResolutionAdapter;
+	private resolutionAdapter: BrowserCanvasApplication.ResolutionAdapter;
 	private readonly antialiasing: boolean;
 	private canvasElement: HTMLCanvasElement;
 	private canvasContext: Nullable<WebGL2RenderingContext>;
 
-	public constructor(resolutionAdapter: CanvasApplication.ResolutionAdapter, antialiasing: boolean = false) {
+	public constructor(resolutionAdapter: BrowserCanvasApplication.ResolutionAdapter, antialiasing: boolean = false) {
 		super();
 
 		this.resolutionAdapter = resolutionAdapter;
@@ -40,11 +40,11 @@ abstract class CanvasApplication extends BrowserApplication {
 		this.canvasContext = null;
 	}
 
-	public getResolutionAdapter(): CanvasApplication.ResolutionAdapter {
+	public getResolutionAdapter(): BrowserCanvasApplication.ResolutionAdapter {
 		return this.resolutionAdapter;
 	}
 
-	public setResolutionAdapter(resolutionAdapter: CanvasApplication.ResolutionAdapter): void {
+	public setResolutionAdapter(resolutionAdapter: BrowserCanvasApplication.ResolutionAdapter): void {
 		this.resolutionAdapter = resolutionAdapter;
 		this.updateCanvasSize();
 	}
@@ -113,7 +113,7 @@ abstract class CanvasApplication extends BrowserApplication {
 		this.updateCanvasSize();
 
 		const attributes: WebGLContextAttributes = {
-			...CanvasApplication.DEFAULT_CANVAS_CONTEXT_ATTRIBUTES,
+			...BrowserCanvasApplication.DEFAULT_CANVAS_CONTEXT_ATTRIBUTES,
 			antialias: this.antialiasing
 		};
 
@@ -126,11 +126,11 @@ abstract class CanvasApplication extends BrowserApplication {
 
 }
 
-namespace CanvasApplication {
+namespace BrowserCanvasApplication {
 
 	export interface ResolutionAdapter {
 
-		adapt(canvasApplication: CanvasApplication): void;
+		adapt(browserCanvasApplication: BrowserCanvasApplication): void;
 
 	}
 
@@ -144,9 +144,9 @@ namespace CanvasApplication {
 			this.height = height;
 		}
 
-		public adapt(canvasApplication: CanvasApplication): void {
-			canvasApplication.setCanvasWidth(this.width);
-			canvasApplication.setCanvasHeight(this.height);
+		public adapt(browserCanvasApplication: BrowserCanvasApplication): void {
+			browserCanvasApplication.setCanvasWidth(this.width);
+			browserCanvasApplication.setCanvasHeight(this.height);
 		}
 
 	}
@@ -159,16 +159,16 @@ namespace CanvasApplication {
 			this.scaleFactor = scaleFactor;
 		}
 
-		public adapt(canvasApplication: CanvasApplication): void {
-			const width: number = Math.floor(canvasApplication.getClientWidth() * this.scaleFactor);
-			const height: number = Math.floor(canvasApplication.getClientHeight() * this.scaleFactor);
+		public adapt(browserCanvasApplication: BrowserCanvasApplication): void {
+			const width: number = Math.floor(browserCanvasApplication.getClientWidth() * this.scaleFactor);
+			const height: number = Math.floor(browserCanvasApplication.getClientHeight() * this.scaleFactor);
 
-			canvasApplication.setCanvasWidth(width);
-			canvasApplication.setCanvasHeight(height);
+			browserCanvasApplication.setCanvasWidth(width);
+			browserCanvasApplication.setCanvasHeight(height);
 		}
 
 	}
 
 }
 
-export default CanvasApplication;
+export default BrowserCanvasApplication;

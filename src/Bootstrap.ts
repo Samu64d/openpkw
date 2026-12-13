@@ -8,7 +8,7 @@ import NodeProcess from "./engine/platform/node/NodeProcess.ts";
 import ElectronWindow from "./engine/platform/electron/ElectronWindow.ts";
 import ApplicationContents from "./engine/application/ApplicationContents.ts";
 import ApplicationBootstrapper from "./engine/application/ApplicationBootstrapper.ts";
-import CanvasApplication from "./engine/application/CanvasApplication.ts";
+import BrowserCanvasApplication from "./engine/application/BrowserCanvasApplication.ts";
 
 export default class Bootstrap extends ApplicationBootstrapper {
 
@@ -31,7 +31,7 @@ export default class Bootstrap extends ApplicationBootstrapper {
 		icon: "../resources/icon/app_icon.ico"
 	};
 
-	private static readonly APPLICATION_CONTENT: ApplicationContents = ApplicationContents.BUILD_FOR(CanvasApplication, "./lib/Renderer.js");
+	private static readonly APPLICATION_CONTENT: ApplicationContents = ApplicationContents.BUILD_FOR(BrowserCanvasApplication, "./lib/Renderer.js");
 
 	private static readonly WEB_VIEW_CACHE_PATH: string = "/AppData/Local/Openpkw/WebViewCache";
 

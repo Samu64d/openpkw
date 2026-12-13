@@ -17,7 +17,7 @@ import NodeFileSystemDriver from "./engine/drivers/filesystem/node/NodeFileSyste
 import BrowserKeyboardDriver from "./engine/drivers/keyboard/browser/BrowserKeyboardDriver.ts";
 import NodeProcess from "./engine/platform/node/NodeProcess.ts";
 import BrowserFPSCounter from "./engine/application/BrowserFPSCounter.ts";
-import CanvasApplication from "./engine/application/CanvasApplication.ts";
+import BrowserCanvasApplication from "./engine/application/BrowserCanvasApplication.ts";
 import TileRegistry from "./app/registry/TileRegistry.ts";
 import PropRegistry from "./app/registry/PropRegistry.ts";
 import SpriteRegistry from "./app/registry/SpriteRegistry.ts";
@@ -27,7 +27,7 @@ import MovementController from "./app/entity/MovementController.ts";
 import LivingEntity from "./app/entity/LivingEntity.ts";
 import LevelRenderer from "./app/renderer/LevelRenderer.ts";
 
-export default class Openpkw extends CanvasApplication {
+export default class Openpkw extends BrowserCanvasApplication {
 
 	public static getInstance(): Openpkw {
 		if (Openpkw.instance == null) {
@@ -63,7 +63,7 @@ export default class Openpkw extends CanvasApplication {
 	private playerController: Nullable<MovementController>;
 
 	private constructor() {
-		super(CanvasApplication.ADAPTIVE_RESOLUTION(0.65), false);
+		super(BrowserCanvasApplication.ADAPTIVE_RESOLUTION(0.65), false);
 
 		this.logger = new Logger(Openpkw.LOG_ID, Openpkw.LOG_FILE_NAME);
 		this.keyboard = DriverRegistry.get(KeyboardDriver);
