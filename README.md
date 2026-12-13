@@ -7,7 +7,6 @@
 ## Todo:
 
 - Completing MappedByteBuffer
-- Fix interlacing in PNGDecoder
 - Implements full OBJDecoder
 - Implements built-in DeflateDecoder
 - Add CBORDecoder
