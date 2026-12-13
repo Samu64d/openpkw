@@ -120,7 +120,7 @@ abstract class BrowserCanvasApplication extends BrowserApplication {
 		this.canvasContext = this.canvasElement.getContext("webgl2", attributes);
 
 		if (this.canvasContext == null) {
-			throw new Exception("Cannot access canvas WEBGL2 rendering context");
+			throw new Exception("Cannot access canvas WebGL2 rendering context");
 		}
 	}
 
