@@ -110,6 +110,7 @@ export default class PNGImage {
 					this.destination.setArray((y * this.width + x) * 4, buffer);
 				}
 			}
+
 			return;
 		}
 
@@ -121,6 +122,7 @@ export default class PNGImage {
 				buffer[3] = buffer[0] == trnsGrayValue ? 0 : 255;
 				this.destination.setArray(i * 4, buffer);
 			}
+
 			return;
 		}
 
@@ -147,6 +149,7 @@ export default class PNGImage {
 				buffer[3] = 255;
 				this.destination.setArray(i * 4, buffer);
 			}
+
 			return;
 		}
 
@@ -190,6 +193,7 @@ export default class PNGImage {
 					this.destination.setArray((y * this.width + x) * 4, buffer);
 				}
 			}
+
 			return;
 		}
 
@@ -216,6 +220,7 @@ export default class PNGImage {
 				buffer[3] = src.get(i * 2 + 1);
 				this.destination.setArray(i * 4, buffer);
 			}
+
 			return;
 		}
 

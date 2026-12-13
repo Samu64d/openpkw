@@ -61,9 +61,14 @@ export default class InterlaceDecoder extends SingleValueDecoder<ByteBuffer, Byt
 			const view: ByteBuffer = this.source.slice(position, position + passImageDataSize);
 			const unfilteredData: ByteBuffer = new FilterDecoder(view, passImageScanlineCount, passImageScanlineSize, scanlinePixelSize).decode();
 
-			this.distributePass(unfilteredData, pass, passImageWidth, passImageHeight);
-			unfilteredData.dispose();
-			position += passImageDataSize;
+			try {
+				this.distributePass(unfilteredData, pass, passImageWidth, passImageHeight);
+				position += passImageDataSize;
+			} catch (e: unknown) {
+				throw new CodecException("Cannot execute distribute pass on interlaced image", e);
+			} finally {
+				unfilteredData.dispose();
+			}
 		}
 
 		if (position != this.source.getCapacity()) {
