@@ -38,6 +38,10 @@ export default class MathHelper {
 		return value * smoothFactor + average * (1.0 - smoothFactor);
 	}
 
+	public static isPowerOfTwo(value: number): boolean {
+		return value > 0 && (value & (value - 1)) == 0;
+	}
+
 	public static findPrevPowerOfTwo(value: number): number {
 		if (value <= 1) {
 			return 1;

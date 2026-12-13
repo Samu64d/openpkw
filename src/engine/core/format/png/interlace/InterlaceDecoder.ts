@@ -4,9 +4,9 @@
 
 import ByteBuffer from "../../../io/buffer/ByteBuffer.ts";
 import SingleValueDecoder from "../../../codec/SingleValueDecoder.ts";
-import Exception from "../../../exception/Exception.ts";
 import CodecException from "../../../exception/CodecException.ts";
 import FilterDecoder from "../filter/FilterDecoder.ts";
+import PackedPixelSampler from "../image/PackedPixelSampler.ts";
 
 export default class InterlaceDecoder extends SingleValueDecoder<ByteBuffer, ByteBuffer> {
 
@@ -21,7 +21,7 @@ export default class InterlaceDecoder extends SingleValueDecoder<ByteBuffer, Byt
 	private readonly width: number;
 	private readonly height: number;
 	private readonly bitsPerPixel: number;
-	private readonly rowDataSize: number;
+	private readonly bytesPerRow: number;
 	private readonly destination: ByteBuffer;
 
 	public constructor(source: ByteBuffer, width: number, height: number, bitsPerPixel: number) {
@@ -30,8 +30,8 @@ export default class InterlaceDecoder extends SingleValueDecoder<ByteBuffer, Byt
 		this.width = width;
 		this.height = height;
 		this.bitsPerPixel = bitsPerPixel;
-		this.rowDataSize = Math.ceil((width * bitsPerPixel) / 8);
-		this.destination = ByteBuffer.ALLOCATE(height * this.rowDataSize);
+		this.bytesPerRow = Math.ceil((width * bitsPerPixel) / 8);
+		this.destination = ByteBuffer.ALLOCATE(height * this.bytesPerRow);
 	}
 
 	public override decode(): ByteBuffer {
@@ -55,7 +55,7 @@ export default class InterlaceDecoder extends SingleValueDecoder<ByteBuffer, Byt
 			const passImageDataSize: number = passImageScanlineCount * passImageScanlineSize;
 
 			if (position + passImageDataSize > this.source.getCapacity()) {
-				throw new Exception("Insufficient interlaced image data for pass " + pass.toString() + ", need " + passImageDataSize.toString() + " bytes got " + (this.source.getCapacity() - position).toString());
+				throw new CodecException("Insufficient interlaced image data for pass " + pass.toString() + ", need " + passImageDataSize.toString() + " bytes got " + (this.source.getCapacity() - position).toString());
 			}
 
 			const view: ByteBuffer = this.source.slice(position, position + passImageDataSize);
@@ -83,52 +83,40 @@ export default class InterlaceDecoder extends SingleValueDecoder<ByteBuffer, Byt
 		const colStart: number = InterlaceDecoder.COL_START_PER_PASS_LIST[pass];
 		const rowIncrement: number = InterlaceDecoder.ROW_INCREMENT_PER_PASS_LIST[pass];
 		const colIncrement: number = InterlaceDecoder.COL_INCREMENT_PER_PASS_LIST[pass];
-		const srcRowSize: number = Math.ceil((imageWidth * this.bitsPerPixel) / 8);
-		let srcIndex: number = 0;
 
 		if (this.bitsPerPixel < 8) {
-			const mask: number = (1 << this.bitsPerPixel) - 1;
+			const sampler: PackedPixelSampler = new PackedPixelSampler(this.bitsPerPixel, imageWidth, imageHeight);
 
 			for (let y: number = 0; y < imageHeight; y++) {
-				const destRow: number = rowStart + y * rowIncrement;
+				const destRowStart: number = rowStart + y * rowIncrement;
 
 				for (let x: number = 0; x < imageWidth; x++) {
-					const srcBitOffset: number = x * this.bitsPerPixel;
-					const srcByteOffset: number = srcIndex + (srcBitOffset >> 3);
-					const srcShift: number = 8 - (srcBitOffset & 7) - this.bitsPerPixel;
-					const srcByte: number = source.get(srcByteOffset);
-					const byteValue: number = (srcByte >> srcShift) & mask;
-					const destCol: number = colStart + x * colIncrement;
-					const destBitOffset: number = destCol * this.bitsPerPixel;
-					const destByteOffset: number = destRow * this.rowDataSize + (destBitOffset >> 3);
-					const destShift: number = 8 - (destBitOffset & 7) - this.bitsPerPixel;
-					const oldByteValue: number = this.destination.get(destByteOffset);
-					const clearMask: number = ~(mask << destShift) & 0xFF;
-					const newByteValue: number = (oldByteValue & clearMask) | (byteValue << destShift);
+					const destColStart: number = colStart + x * colIncrement;
+					const destIndex: number = destRowStart * this.bytesPerRow + ((destColStart * this.bitsPerPixel) >> 3);
+					const value: number = sampler.getCombinedPixel(source, x, y, this.destination, this.bytesPerRow, destColStart, destRowStart);
 
-					this.destination.set(destByteOffset, newByteValue);
+					this.destination.set(destIndex, value);
 				}
 
-				srcIndex += srcRowSize;
 			}
 		} else {
 			const bytesPerPixel: number = this.bitsPerPixel / 8;
+			const bytesPerRow: number = Math.ceil((imageWidth * this.bitsPerPixel) / 8);
 
 			for (let y: number = 0; y < imageHeight; y++) {
-				const destRowOffset: number = (rowStart + y * rowIncrement) * this.rowDataSize;
+				const srcRowStart: number = y * bytesPerRow;
+				const destRowStart: number = (rowStart + y * rowIncrement) * this.bytesPerRow;
 
 				for (let x: number = 0; x < imageWidth; x++) {
-					const sourceOffset: number = srcIndex + x * bytesPerPixel;
-					const destOffset: number = destRowOffset + (colStart + x * colIncrement) * bytesPerPixel;
+					const srcOffset: number = srcRowStart + x * bytesPerPixel;
+					const destOffset: number = destRowStart + (colStart + x * colIncrement) * bytesPerPixel;
 
 					for (let b: number = 0; b < bytesPerPixel; b++) {
-						const value: number = source.get(sourceOffset + b);
+						const value: number = source.get(srcOffset + b);
 
 						this.destination.set(destOffset + b, value);
 					}
 				}
-
-				srcIndex += srcRowSize;
 			}
 		}
 	}

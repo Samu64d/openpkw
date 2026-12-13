@@ -10,6 +10,7 @@ import PLTEData from "../data/PLTEData.ts";
 import tRNSData from "../data/tRNSData.ts";
 import IDATData from "../data/IDATData.ts";
 import ColorType from "./ColorType.ts";
+import PackedPixelSampler from "./PackedPixelSampler.ts";
 
 export default class PNGImage {
 
@@ -90,23 +91,17 @@ export default class PNGImage {
 		const trnsGrayValue: number = this.getTrnsGrayValue();
 
 		if (this.depth < 8) {
-			const mask: number = (1 << this.depth) - 1;
-			const bytesPerRow: number = Math.ceil((this.width * this.depth) / 8);
+			const sampler: PackedPixelSampler = new PackedPixelSampler(this.depth, this.width, this.height);
 
 			for (let y: number = 0; y < this.height; y++) {
-				const rowStart: number = y * bytesPerRow;
-
 				for (let x: number = 0; x < this.width; x++) {
-					const bitOffset: number = x * this.depth;
-					const shift: number = 8 - (bitOffset & 7) - this.depth;
-					const byteValue: number = src.get(rowStart + (bitOffset >> 3));
-					const value: number = (byteValue >> shift) & mask;
-					const g: number = value * 255 / mask;
+					const value: number = sampler.getPixel(src, x, y);
+					const g: number = value * 255 / ((1 << this.depth) - 1);
 
 					buffer[0] = g;
 					buffer[1] = g;
 					buffer[2] = g;
-					buffer[3] = value == (trnsGrayValue & mask) ? 0 : 255;
+					buffer[3] = trnsGrayValue != -1 && value == trnsGrayValue ? 0 : 255;
 					this.destination.setArray((y * this.width + x) * 4, buffer);
 				}
 			}
@@ -174,17 +169,11 @@ export default class PNGImage {
 		const buffer: number[] = this.sampleBuffer;
 
 		if (this.depth < 8) {
-			const mask: number = (1 << this.depth) - 1;
-			const bytesPerRow: number = Math.ceil((this.width * this.depth) / 8);
+			const sampler: PackedPixelSampler = new PackedPixelSampler(this.depth, this.width, this.height);
 
 			for (let y: number = 0; y < this.height; y++) {
-				const rowStart: number = y * bytesPerRow;
-
 				for (let x: number = 0; x < this.width; x++) {
-					const bitOffset: number = x * this.depth;
-					const shift: number = 8 - (bitOffset & 7) - this.depth;
-					const byteValue: number = src.get(rowStart + (bitOffset >> 3));
-					const value: number = (byteValue >> shift) & mask;
+					const value: number = sampler.getPixel(src, x, y);
 
 					buffer[0] = this.paletteData.get(value * 3);
 					buffer[1] = this.paletteData.get(value * 3 + 1);
