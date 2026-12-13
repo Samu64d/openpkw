@@ -8,6 +8,7 @@ import { multiplyAll, rot, translate } from "../../engine/core/math/Matrix4d.ts"
 import Image from "../../engine/core/resource/Image.ts";
 import Mesh from "../../engine/core/resource/Mesh.ts";
 import Color from "../../engine/core/rendering/Color.ts";
+import Colors from "../../engine/core/rendering/Colors.ts";
 import Viewport from "../../engine/core/rendering/Viewport.ts";
 import Projection from "../../engine/core/rendering/Projection.ts";
 import Camera from "../../engine/core/rendering/Camera.ts";
@@ -33,7 +34,7 @@ import Openpkw from "../../Openpkw.ts";
 
 export default class LevelRenderer {
 
-	private static readonly CLEAR_COLOR: Color = [255, 255, 255, 255];
+	private static readonly CLEAR_COLOR: Color.Immutable = Colors.WHITE;
 
 	private static readonly NEAR_DISTANCE: number = 0.1;
 

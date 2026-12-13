@@ -31,6 +31,10 @@ namespace Color {
 		return color;
 	}
 
+	export function toNormalizedArray(color: Color.Immutable): number[] {
+		return [color[0] / 255, color[1] / 255, color[2] / 255, color[3] / 255];
+	}
+
 	export function toRGBString(color: Color): string {
 		return "rgb(" + color[0] + "," + color[1] + "," + color[2] + ")";
 	}

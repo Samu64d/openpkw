@@ -63,7 +63,9 @@ export default class GLContextManager {
 	}
 
 	public clear(clearColor: Color.Immutable = Colors.WHITE): void {
-		this.context.clearColor(clearColor[0] / 255, clearColor[1] / 255, clearColor[2] / 255, clearColor[3] / 255);
+		const colorValues: number[] = Color.toNormalizedArray(clearColor);
+
+		this.context.clearColor(colorValues[0], colorValues[1], colorValues[2], colorValues[3]);
 		this.context.clear(this.context.COLOR_BUFFER_BIT | this.context.DEPTH_BUFFER_BIT);
 	}
 

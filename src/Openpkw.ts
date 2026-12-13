@@ -63,7 +63,7 @@ export default class Openpkw extends CanvasApplication {
 	private playerController: Nullable<MovementController>;
 
 	private constructor() {
-		super(CanvasApplication.ADAPTIVE_RESOLUTION(0.6), true);
+		super(CanvasApplication.ADAPTIVE_RESOLUTION(0.65), false);
 
 		this.logger = new Logger(Openpkw.LOG_ID, Openpkw.LOG_FILE_NAME);
 		this.keyboard = DriverRegistry.get(KeyboardDriver);
