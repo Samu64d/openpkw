@@ -15,7 +15,7 @@ class FrameAnimation {
 	private elapsedTimeAccum: number;
 	private currentFrame: number;
 
-	public constructor(frameCount: number, frameTime: number, autoplay: boolean = true, speed: number = 1.0) {
+	public constructor(frameCount: number, frameTime: number, speed: number = 1.0, autoplay: boolean = true) {
 		ArgumentOutOfRangeException.throwIfLessThan(frameCount, 1, "frameCount");
 		ArgumentOutOfRangeException.throwIfLessThanOrEqual(frameTime, 0, "frameTime");
 		ArgumentOutOfRangeException.throwIfLessThanOrEqual(speed, 0, "speed");
