@@ -10,7 +10,7 @@ import Mesh from "../../engine/core/resource/Mesh.ts";
 import Color from "../../engine/core/rendering/Color.ts";
 import Colors from "../../engine/core/rendering/Colors.ts";
 import Viewport from "../../engine/core/rendering/Viewport.ts";
-import Projection from "../../engine/core/rendering/Projection.ts";
+import PerspectiveProjection from "../../engine/core/rendering/PerspectiveProjection.ts";
 import Camera from "../../engine/core/rendering/Camera.ts";
 import Exception from "../../engine/core/exception/Exception.ts";
 import GLVertexBuffer from "../../engine/drivers/graphic/gl/GLVertexBuffer.ts";
@@ -54,7 +54,7 @@ export default class LevelRenderer {
 	private readonly programMap: Map<string, GLProgram>;
 	private readonly contextManager: GLContextManager;
 	private readonly viewport: Viewport;
-	private readonly projection: Projection;
+	private readonly projection: PerspectiveProjection;
 	private readonly camera: Camera;
 	private time: number;
 	private debugLines: boolean;
@@ -72,7 +72,7 @@ export default class LevelRenderer {
 		this.modelProgramMap = new Map<string, GLProgram>();
 		this.contextManager = new GLContextManager(context);
 		this.viewport = new Viewport(this.context.canvas.width, this.context.canvas.height);
-		this.projection = new Projection(this.viewport.getAspectRatio(), LevelRenderer.FOV, LevelRenderer.NEAR_DISTANCE, LevelRenderer.FAR_DISTANCE);
+		this.projection = new PerspectiveProjection(this.viewport.getAspectRatio(), LevelRenderer.FOV, LevelRenderer.NEAR_DISTANCE, LevelRenderer.FAR_DISTANCE);
 		this.camera = new Camera();
 		this.time = 0;
 		this.debugLines = false;

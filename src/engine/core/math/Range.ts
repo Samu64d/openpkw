@@ -14,7 +14,7 @@ export default class Range {
 	private readonly size: number;
 
 	public constructor(min: number, max: number) {
-		InvalidRangeException.throwIfBoundsInvalid(min, max, "min", "max");
+		InvalidRangeException.throwIfBoundsAreOverlapped(min, max, "min", "max");
 
 		this.min = min;
 		this.max = max;

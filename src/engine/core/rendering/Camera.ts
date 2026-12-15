@@ -16,7 +16,7 @@ export default class Camera {
 	private matrixValid: boolean;
 
 	public constructor(position: Vector3d = Vector3d.ZERO()) {
-		this.position = position;
+		this.position = position.clone();
 		this.targetPosition = new Vector3d();
 		this.xAxis = new Vector3d();
 		this.yAxis = new Vector3d();
@@ -24,7 +24,6 @@ export default class Camera {
 		this.upDirection = Vector3d.UP();
 		this.matrix = new Array<number>(16);
 		this.matrixValid = false;
-		this.updateMatrix();
 	}
 
 	public getPosition(): Vector3d {
@@ -32,8 +31,12 @@ export default class Camera {
 	}
 
 	public setPosition(position: Vector3d): void {
+		if (position.equals(this.position)) {
+			return;
+		}
+
 		this.position.setWith(position);
-		this.invalidate();
+		this.invalidateMatrix();
 	}
 
 	public getTargetPosition(): Vector3d {
@@ -41,14 +44,17 @@ export default class Camera {
 	}
 
 	public setTargetPosition(targetPosition: Vector3d): void {
+		if (targetPosition.equals(this.targetPosition)) {
+			return;
+		}
+
 		this.targetPosition.setWith(targetPosition);
-		this.invalidate();
+		this.invalidateMatrix();
 	}
 
 	public lookAt(position: Vector3d, targetPosition: Vector3d): void {
-		this.position.setWith(position);
-		this.targetPosition.setWith(targetPosition);
-		this.invalidate();
+		this.setPosition(position);
+		this.setTargetPosition(targetPosition);
 	}
 
 	public getMatrix(): readonly number[] {
@@ -84,7 +90,7 @@ export default class Camera {
 		this.matrixValid = true;
 	}
 
-	private invalidate(): void {
+	private invalidateMatrix(): void {
 		this.matrixValid = false;
 	}
 

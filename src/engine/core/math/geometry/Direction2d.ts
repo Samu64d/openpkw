@@ -46,7 +46,7 @@ namespace Direction2d {
 		[Direction2d.WEST]: "west"
 	};
 
-	export function getValues(): readonly Direction2d[] {
+	export function getValues(): ImmutableArray<Direction2d> {
 		return VALUES;
 	}
 

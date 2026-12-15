@@ -19,7 +19,7 @@ enum Direction3d {
 
 namespace Direction3d {
 
-	const VALUES: readonly Direction3d[] = ImmutableArray.OF([
+	const VALUES: ImmutableArray<Direction3d> = ImmutableArray.OF([
 		Direction3d.NORTH,
 		Direction3d.EAST,
 		Direction3d.SOUTH,

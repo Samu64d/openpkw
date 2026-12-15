@@ -12,4 +12,7 @@ export default class Random {
 		return Math.random() * (max - min) + min;
 	}
 
+	private constructor() {
+	}
+
 }

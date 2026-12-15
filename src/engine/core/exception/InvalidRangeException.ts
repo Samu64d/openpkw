@@ -9,19 +9,27 @@ export default class InvalidRangeException<T extends number> extends Exception {
 
 	public static override readonly NAME: string = "InvalidRangeException";
 
-	public static throwIfBoundsInvalid<T extends number>(minValue: T, maxValue: T, minValueName: string, maxValueName: string): void {
-		if (minValue > maxValue) {
-			throw new InvalidRangeException<T>("Values are not valid bounds values", minValueName, maxValueName, minValue, maxValue);
+	public static throwIfBoundsAreEqual<T extends number>(minValue: T, maxValue: T, minValueName: string, maxValueName: string): void {
+		if (minValue == maxValue) {
+			throw new InvalidRangeException<T>("Bound values cannot be equals", minValueName, maxValueName, minValue, maxValue);
 		}
 	}
 
-	public static throwIfBoundsInvalidOrNegative<T extends number>(minValue: T, maxValue: T, minValueName: string, maxValueName: string): void {
+	public static throwIfBoundsAreOverlapped<T extends number>(minValue: T, maxValue: T, minValueName: string, maxValueName: string): void {
 		if (minValue > maxValue) {
-			throw new InvalidRangeException<T>("Values are not valid bounds values", minValueName, maxValueName, minValue, maxValue);
+			throw new InvalidRangeException<T>("Bound values cannot be overlapped", minValueName, maxValueName, minValue, maxValue);
 		}
+	}
+
+	public static throwIfBoundsAreNegative<T extends number>(minValue: T, maxValue: T, minValueName: string, maxValueName: string): void {
 		if (minValue <= 0 || maxValue <= 0) {
 			throw new InvalidRangeException<T>("Values cannot be negative", minValueName, maxValueName, minValue, maxValue);
 		}
+	}
+
+	public static throwIfBoundsAreOverlappedOrNegative<T extends number>(minValue: T, maxValue: T, minValueName: string, maxValueName: string): void {
+		InvalidRangeException.throwIfBoundsAreOverlapped(minValue, maxValue, minValueName, maxValueName);
+		InvalidRangeException.throwIfBoundsAreNegative(minValue, maxValue, minValueName, maxValueName);
 	}
 
 	private static buildRangeMessage<T extends number>(minValueName: string, maxValueName: string, minValue: Nullable<T> = null, maxValue: Nullable<T> = null): string {

@@ -34,11 +34,11 @@ class FrameAnimation {
 	}
 
 	public setFrameCount(frameCount: number): void {
-		ArgumentOutOfRangeException.throwIfLessThan(frameCount, 1, "frameCount");
-
 		if (frameCount == this.frameCount) {
 			return;
 		}
+
+		ArgumentOutOfRangeException.throwIfLessThan(frameCount, 1, "frameCount");
 
 		this.frameCount = frameCount;
 		this.reset();
@@ -49,11 +49,11 @@ class FrameAnimation {
 	}
 
 	public setFrameTime(frameTime: number): void {
-		ArgumentOutOfRangeException.throwIfLessThanOrEqual(frameTime, 0, "frameTime");
-
 		if (frameTime == this.frameTime) {
 			return;
 		}
+
+		ArgumentOutOfRangeException.throwIfLessThanOrEqual(frameTime, 0, "frameTime");
 
 		this.frameTime = frameTime;
 		this.reset();
