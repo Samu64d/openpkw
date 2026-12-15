@@ -17,11 +17,13 @@ import Entity from "./Entity.ts";
 
 export default class LivingEntity extends Entity {
 
-	public static readonly WALK_STEP_TIME: number = 400;
+	private static readonly WALK_STEP_TIME: number = 500;
 
-	public static readonly RUN_STEP_TIME: number = 250;
+	private static readonly WALK_ANIMATION_FRAME_TIME: number = 125;
 
-	private static readonly SPRITE_ANIMATION_FRAME_TIME: number = 100;
+	private static readonly RUN_STEP_TIME: number = 250;
+
+	private static readonly RUN_ANIMATION_FRAME_TIME: number = 125;
 
 	private readonly queuedActions: ActionCommandQueue;
 	private readonly actionDispatcher: ActionCommandDispatcher;
@@ -36,15 +38,22 @@ export default class LivingEntity extends Entity {
 		this.actionDispatcher = new ActionCommandDispatcher(this, this.queuedActions);
 		this.spriteList = spriteList;
 		this.spriteBaseName = spriteBaseName;
-		this.spriteAnimation = new FrameAnimation(1, LivingEntity.SPRITE_ANIMATION_FRAME_TIME);
+		this.spriteAnimation = new FrameAnimation(1, 1);
 	}
 
 	public override update(time: TimeProvider): void {
 		this.actionDispatcher.update(time);
 
-		if (this.getCurrentAction() == Action.NONE) {
+		const currentAction: Action = this.getCurrentAction();
+
+		if (currentAction == Action.NONE) {
+			this.spriteAnimation.setFrameTime(1);
 			this.spriteAnimation.setFrameCount(1);
-		} else {
+		} else if (currentAction == Action.WALK) {
+			this.spriteAnimation.setFrameTime(LivingEntity.WALK_ANIMATION_FRAME_TIME);
+			this.spriteAnimation.setFrameCount(3);
+		} else if (currentAction == Action.RUN) {
+			this.spriteAnimation.setFrameTime(LivingEntity.RUN_ANIMATION_FRAME_TIME);
 			this.spriteAnimation.setFrameCount(3);
 		}
 
