@@ -43,7 +43,7 @@ export default class Openpkw extends BrowserCanvasApplication {
 
 	private static readonly LOG_FILE_NAME: string = "./openpkw.log";
 
-	private static readonly PLAYER_CAMERA_OFFSET: Vector3d = new Vector3d(0.0, 2.5, 2.5);
+	private static readonly PLAYER_CAMERA_OFFSET: Vector3d = new Vector3d(0.0, 2.75, 2.5);
 
 	private readonly logger: Logger;
 	private readonly keyboard: KeyboardDriver;
@@ -99,7 +99,7 @@ export default class Openpkw extends BrowserCanvasApplication {
 		this.createLivingEntity("npc_0", new Vector3d(8, 0, 29));
 		this.createLivingEntity("npc_1", new Vector3d(11, 0, 28));
 		this.player = this.createLivingEntity("player", new Vector3d(8, 0, 27));
-		this.playerController = new MovementController(this.keyboard, this.player, MovementController.Configuration.ARROWS());
+		this.playerController = new MovementController(this.keyboard, this.player, MovementController.Configuration.WASD());
 	}
 
 	public override onClientResize(width: number, height: number): void {
