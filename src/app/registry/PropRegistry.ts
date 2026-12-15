@@ -50,6 +50,16 @@ export default class PropRegistry extends ResourceRegistry<Prop> {
 		.withModel("parasol_0")
 		.withTexture("parasol_0");
 
+	public static readonly FENCE_0: Prop.PropBuilder = Prop.BUILDER()
+		.withName("fence_0")
+		.withModel("fence_0")
+		.withTexture("fence_0");
+
+	public static readonly CART_0: Prop.PropBuilder = Prop.BUILDER()
+		.withName("cart_0")
+		.withModel("cart_0")
+		.withTexture("cart_0");
+
 	public static readonly TRACK_HOUSE_0: Prop.PropBuilder = Prop.BUILDER()
 		.withName("track_house_0")
 		.withModel("track_house_0")
@@ -89,6 +99,8 @@ export default class PropRegistry extends ResourceRegistry<Prop> {
 		propRegistry.register(PropRegistry.TRASH_BIN_0);
 		propRegistry.register(PropRegistry.TABLE_0);
 		propRegistry.register(PropRegistry.PARASOL_0);
+		propRegistry.register(PropRegistry.FENCE_0);
+		propRegistry.register(PropRegistry.CART_0);
 		propRegistry.register(PropRegistry.TRACK_HOUSE_0);
 		propRegistry.register(PropRegistry.HOUSE_0);
 		propRegistry.register(PropRegistry.HOUSE_1);
