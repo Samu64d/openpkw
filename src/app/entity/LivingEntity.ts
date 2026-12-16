@@ -116,9 +116,9 @@ export default class LivingEntity extends Entity {
 		let actionAnimation: AnimationFunction;
 
 		if (this.getPreviousAction() == Action.NONE || this.getPreviousAction() == Action.FACE) {
-			actionAnimation = new CubicBezierAnimationFunction(-0.25, 0.1, 0.7, 1.0);
+			actionAnimation = new CubicBezierAnimationFunction(-0.35, 0.15, 0.65, 1.0);
 		} else {
-			actionAnimation = new CubicBezierAnimationFunction(0.0, 0.3, 0.7, 1.0);
+			actionAnimation = new CubicBezierAnimationFunction(0.0, 0.35, 0.65, 1.0);
 		}
 
 		this.enqueueDeferredAction(Action.WALK, direction, stepCount, LivingEntity.WALK_STEP_TIME, actionAnimation);
