@@ -13,12 +13,14 @@ export default class ActionCommandDispatcher {
 
 	private readonly target: LivingEntity;
 	private readonly actionCommandQueue: ActionCommandQueue;
+	private previousHandler: Nullable<ActionExecutor>;
 	private currentHandler: Nullable<ActionExecutor>;
 	private pendingNext: boolean;
 
 	public constructor(target: LivingEntity, actionCommandQueue: ActionCommandQueue) {
 		this.target = target;
 		this.actionCommandQueue = actionCommandQueue;
+		this.previousHandler = null;
 		this.currentHandler = null;
 		this.pendingNext = false;
 	}
@@ -31,8 +33,8 @@ export default class ActionCommandDispatcher {
 		return this.actionCommandQueue;
 	}
 
-	public hasCurrentHandler(): boolean {
-		return this.currentHandler != null;
+	public getPreviousHandler(): Nullable<ActionExecutor> {
+		return this.previousHandler;
 	}
 
 	public getCurrentHandler(): Nullable<ActionExecutor> {
@@ -45,6 +47,7 @@ export default class ActionCommandDispatcher {
 
 	public update(time: TimeProvider): void {
 		if (this.pendingNext == true) {
+			this.previousHandler = this.currentHandler;
 			this.currentHandler = null;
 			this.pendingNext = false;
 		}

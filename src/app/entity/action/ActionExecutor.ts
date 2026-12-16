@@ -2,10 +2,12 @@
 // ActionExecutor.ts
 //
 
+import Nullable from "../../../engine/core/common/Nullable.ts";
 import Vector3d from "../../../engine/core/math/Vector3d.ts";
 import Direction2d from "../../../engine/core/math/geometry/Direction2d.ts";
 import Direction3d from "../../../engine/core/math/geometry/Direction3d.ts";
 import TimeProvider from "../../../engine/core/time/TimeProvider.ts";
+import AnimationFunction from "../../../engine/core/animation/AnimationFunction.ts";
 import InvalidOperationException from "../../../engine/core/exception/InvalidOperationException.ts";
 import LivingEntity from "../LivingEntity.ts";
 import Action from "./Action.ts";
@@ -19,6 +21,14 @@ export default class ActionExecutor {
 		const offsetVector: Vector3d = directionVector.mul(command.getStepCount());
 
 		return originPosition.clone().addWith(offsetVector);
+	}
+
+	private static computeProgressPosition(originPosition: Vector3d, targetPosition: Vector3d, progressFactor: number, animationFunction: Nullable<AnimationFunction> = null): Vector3d {
+		if (animationFunction != null) {
+			progressFactor = animationFunction.apply(progressFactor);
+		}
+
+		return originPosition.clone().lerpWith(targetPosition, progressFactor);
 	}
 
 	private readonly target: LivingEntity;
@@ -74,15 +84,17 @@ export default class ActionExecutor {
 
 		const elapsedTime: number = currentTime - this.startTime;
 		const progressFactor: number = elapsedTime / (stepCount * stepTime);
-		const entityPosition: Vector3d = this.target.getPosition();
 
 		if (progressFactor >= 1.0) {
 			this.finish(time);
 			return;
 		}
 
-		entityPosition.setWith(this.originPosition).lerpWith(this.targetPosition, progressFactor);
-		this.target.setDirection(this.command.getDirection());
+		const direction: Direction2d = this.command.getDirection();
+		const position: Vector3d = ActionExecutor.computeProgressPosition(this.originPosition, this.targetPosition, progressFactor, this.command.getAnimationFunction());
+
+		this.target.setDirection(direction);
+		this.target.getPosition().setWith(position);
 	}
 
 	public hasFinished(): boolean {
@@ -90,8 +102,11 @@ export default class ActionExecutor {
 	}
 
 	private finish(time: TimeProvider): void {
-		this.target.getPosition().setWith(this.targetPosition);
-		this.target.setDirection(this.command.getDirection());
+		const direction: Direction2d = this.command.getDirection();
+		const position: Vector3d = this.targetPosition;
+
+		this.target.setDirection(direction);
+		this.target.getPosition().setWith(position);
 		this.endTime = time.now();
 	}
 
