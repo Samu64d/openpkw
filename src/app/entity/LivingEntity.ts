@@ -5,8 +5,8 @@
 import Nullable from "../../engine/core/common/Nullable.ts";
 import Direction2d from "../../engine/core/math/geometry/Direction2d.ts";
 import TimeProvider from "../../engine/core/time/TimeProvider.ts";
-import AnimationFunction from "../../engine/core/animation/AnimationFunction.ts";
-import CubicBezierAnimationFunction from "../../engine/core/animation/CubicBezierAnimationFunction.ts";
+import AnimationTimingFunction from "../../engine/core/animation/AnimationTimingFunction.ts";
+import CubicBezierTimingFunction from "../../engine/core/animation/CubicBezierTimingFunction.ts";
 import FrameAnimation from "../../engine/core/animation/FrameAnimation.ts";
 import Sprite from "../resource/Sprite.ts";
 import SpriteRegistry from "../registry/SpriteRegistry.ts";
@@ -113,15 +113,15 @@ export default class LivingEntity extends Entity {
 	}
 
 	public walk(direction: Direction2d, stepCount: number): void {
-		let actionAnimation: AnimationFunction;
+		let timingFunction: AnimationTimingFunction;
 
 		if (this.getPreviousAction() == Action.NONE || this.getPreviousAction() == Action.FACE) {
-			actionAnimation = new CubicBezierAnimationFunction(-0.35, 0.15, 0.65, 1.0);
+			timingFunction = new CubicBezierTimingFunction(-0.35, 0.15, 0.65, 1.0);
 		} else {
-			actionAnimation = new CubicBezierAnimationFunction(0.0, 0.35, 0.65, 1.0);
+			timingFunction = new CubicBezierTimingFunction(0.0, 0.35, 0.65, 1.0);
 		}
 
-		this.enqueueDeferredAction(Action.WALK, direction, stepCount, LivingEntity.WALK_STEP_TIME, actionAnimation);
+		this.enqueueDeferredAction(Action.WALK, direction, stepCount, LivingEntity.WALK_STEP_TIME, timingFunction);
 	}
 
 	public stepWalk(direction: Direction2d): void {
@@ -180,8 +180,8 @@ export default class LivingEntity extends Entity {
 		return this.spriteAnimation.getCurrentFrame();
 	}
 
-	private enqueueDeferredAction(action: Action, direction: Direction2d, stepCount: number, stepTime: number, animationFunction: Nullable<AnimationFunction> = null): void {
-		const actionCommand: ActionCommand = new ActionCommand(action, direction, stepCount, stepTime, animationFunction);
+	private enqueueDeferredAction(action: Action, direction: Direction2d, stepCount: number, stepTime: number, timingFunction: Nullable<AnimationTimingFunction> = null): void {
+		const actionCommand: ActionCommand = new ActionCommand(action, direction, stepCount, stepTime, timingFunction);
 
 		this.queuedActions.push(actionCommand);
 	}

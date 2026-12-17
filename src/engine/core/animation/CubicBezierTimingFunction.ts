@@ -1,11 +1,11 @@
 //
-// CubicBezierAnimationFunction.ts
+// CubicBezierTimingFunction.ts
 //
 
 import MathHelper from "../math/MathHelper.ts";
-import AnimationFunction from "./AnimationFunction.ts";
+import AnimationTimingFunction from "./AnimationTimingFunction.ts";
 
-export default class CubicBezierAnimationFunction implements AnimationFunction {
+export default class CubicBezierTimingFunction implements AnimationTimingFunction {
 
 	private p0: number;
 	private p1: number;

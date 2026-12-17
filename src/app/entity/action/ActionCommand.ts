@@ -4,7 +4,7 @@
 
 import Nullable from "../../../engine/core/common/Nullable.ts";
 import Direction2d from "../../../engine/core/math/geometry/Direction2d.ts";
-import AnimationFunction from "../../../engine/core/animation/AnimationFunction.ts";
+import AnimationTimingFunction from "../../../engine/core/animation/AnimationTimingFunction.ts";
 import Record from "../../../engine/core/reflection/decorators/Record.ts";
 import Action from "./Action.ts";
 
@@ -15,14 +15,14 @@ export default class ActionCommand {
 	private readonly direction: Direction2d;
 	private readonly stepCount: number;
 	private readonly stepTime: number;
-	private readonly animationFunction: Nullable<AnimationFunction>;
+	private readonly timingFunction: Nullable<AnimationTimingFunction>;
 
-	public constructor(action: Action, direction: Direction2d, stepCount: number, stepTime: number, animationFunction: Nullable<AnimationFunction> = null) {
+	public constructor(action: Action, direction: Direction2d, stepCount: number, stepTime: number, timingFunction: Nullable<AnimationTimingFunction> = null) {
 		this.action = action;
 		this.direction = direction;
 		this.stepCount = stepCount;
 		this.stepTime = stepTime;
-		this.animationFunction = animationFunction;
+		this.timingFunction = timingFunction;
 	}
 
 	public getAction(): Action {
@@ -41,8 +41,8 @@ export default class ActionCommand {
 		return this.stepTime;
 	}
 
-	public getAnimationFunction(): Nullable<AnimationFunction> {
-		return this.animationFunction;
+	public getTimingFunction(): Nullable<AnimationTimingFunction> {
+		return this.timingFunction;
 	}
 
 }

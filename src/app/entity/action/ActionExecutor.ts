@@ -7,7 +7,7 @@ import Vector3d from "../../../engine/core/math/Vector3d.ts";
 import Direction2d from "../../../engine/core/math/geometry/Direction2d.ts";
 import Direction3d from "../../../engine/core/math/geometry/Direction3d.ts";
 import TimeProvider from "../../../engine/core/time/TimeProvider.ts";
-import AnimationFunction from "../../../engine/core/animation/AnimationFunction.ts";
+import AnimationTimingFunction from "../../../engine/core/animation/AnimationTimingFunction.ts";
 import InvalidOperationException from "../../../engine/core/exception/InvalidOperationException.ts";
 import LivingEntity from "../LivingEntity.ts";
 import Action from "./Action.ts";
@@ -23,9 +23,9 @@ export default class ActionExecutor {
 		return originPosition.clone().addWith(offsetVector);
 	}
 
-	private static computeProgressPosition(originPosition: Vector3d, targetPosition: Vector3d, progressFactor: number, animationFunction: Nullable<AnimationFunction> = null): Vector3d {
-		if (animationFunction != null) {
-			progressFactor = animationFunction.apply(progressFactor);
+	private static computeProgressPosition(originPosition: Vector3d, targetPosition: Vector3d, progressFactor: number, timingFunction: Nullable<AnimationTimingFunction> = null): Vector3d {
+		if (timingFunction != null) {
+			progressFactor = timingFunction.apply(progressFactor);
 		}
 
 		return originPosition.clone().lerpWith(targetPosition, progressFactor);
@@ -91,7 +91,7 @@ export default class ActionExecutor {
 		}
 
 		const direction: Direction2d = this.command.getDirection();
-		const position: Vector3d = ActionExecutor.computeProgressPosition(this.originPosition, this.targetPosition, progressFactor, this.command.getAnimationFunction());
+		const position: Vector3d = ActionExecutor.computeProgressPosition(this.originPosition, this.targetPosition, progressFactor, this.command.getTimingFunction());
 
 		this.target.setDirection(direction);
 		this.target.getPosition().setWith(position);
