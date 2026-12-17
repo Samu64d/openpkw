@@ -2,10 +2,27 @@
 // CubicBezierTimingFunction.ts
 //
 
+import Supplier from "../common/Supplier.ts";
 import MathHelper from "../math/MathHelper.ts";
 import AnimationTimingFunction from "./AnimationTimingFunction.ts";
 
 export default class CubicBezierTimingFunction implements AnimationTimingFunction {
+
+	public static readonly EASE: Supplier<CubicBezierTimingFunction> = () => {
+		return new CubicBezierTimingFunction(0.25, 0.1, 0.25, 1);
+	};
+
+	public static readonly EASE_IN: Supplier<CubicBezierTimingFunction> = () => {
+		return new CubicBezierTimingFunction(0.42, 0, 1, 1);
+	};
+
+	public static readonly EASE_OUT: Supplier<CubicBezierTimingFunction> = () => {
+		return new CubicBezierTimingFunction(0, 0, 0.58, 1);
+	};
+
+	public static readonly EASE_IN_OUT: Supplier<CubicBezierTimingFunction> = () => {
+		return new CubicBezierTimingFunction(0.42, 0, 0.58, 1);
+	};
 
 	private p0: number;
 	private p1: number;
