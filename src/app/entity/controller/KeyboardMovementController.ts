@@ -65,7 +65,7 @@ class KeyboardMovementController {
 	}
 
 	private canBeUpdated(): boolean {
-		return this.disabled == false && this.target.guessNextAction() == Action.NONE;
+		return this.disabled == false && this.target.guessActionOnNextTick() == Action.NONE;
 	}
 
 	private getKeyPressType(key: string): KeyboardMovementController.PressType {
@@ -86,7 +86,10 @@ class KeyboardMovementController {
 		const sprintKeyPressType: KeyboardMovementController.PressType = this.getKeyPressType(sprintKey);
 
 		if (moveKeyPressType == KeyboardMovementController.PressType.SHORT) {
-			this.target.face(direction);
+			if (this.target.getDirection() != direction) {
+				this.target.face(direction);
+			}
+
 			return true;
 		}
 

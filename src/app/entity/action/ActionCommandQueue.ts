@@ -2,6 +2,7 @@
 // ActionCommandQueue.ts
 //
 
+import Nullable from "../../../engine/core/common/Nullable.ts";
 import Exception from "../../../engine/core/exception/Exception.ts";
 import ActionCommand from "./ActionCommand.ts";
 
@@ -13,16 +14,16 @@ export default class ActionCommandQueue {
 		this.actionList = new Array<ActionCommand>();
 	}
 
-	public getLength(): number {
-		return this.actionList.length;
-	}
-
 	public isEmpty(): boolean {
 		return this.actionList.length == 0;
 	}
 
-	public push(actionCommand: ActionCommand): void {
-		this.actionList.push(actionCommand);
+	public getLength(): number {
+		return this.actionList.length;
+	}
+
+	public push(command: ActionCommand): void {
+		this.actionList.push(command);
 	}
 
 	public pop(): ActionCommand {
@@ -31,6 +32,14 @@ export default class ActionCommandQueue {
 		}
 
 		return this.actionList.splice(0, 1)[0];
+	}
+
+	public getFirst(): Nullable<ActionCommand> {
+		return this.actionList.at(0) ?? null;
+	}
+
+	public getLast(): Nullable<ActionCommand> {
+		return this.actionList.at(-1) ?? null;
 	}
 
 }

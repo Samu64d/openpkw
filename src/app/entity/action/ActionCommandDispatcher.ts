@@ -7,19 +7,19 @@ import TimeProvider from "../../../engine/core/time/TimeProvider.ts";
 import LivingEntity from "../LivingEntity.ts";
 import ActionCommand from "./ActionCommand.ts";
 import ActionCommandQueue from "./ActionCommandQueue.ts";
-import ActionExecutor from "./ActionExecutor.ts";
+import ActionCommandExecutor from "./ActionCommandExecutor.ts";
 
 export default class ActionCommandDispatcher {
 
 	private readonly target: LivingEntity;
-	private readonly actionCommandQueue: ActionCommandQueue;
-	private previousHandler: Nullable<ActionExecutor>;
-	private currentHandler: Nullable<ActionExecutor>;
+	private readonly commandQueue: ActionCommandQueue;
+	private previousHandler: Nullable<ActionCommandExecutor>;
+	private currentHandler: Nullable<ActionCommandExecutor>;
 	private pendingNext: boolean;
 
-	public constructor(target: LivingEntity, actionCommandQueue: ActionCommandQueue) {
+	public constructor(target: LivingEntity, commandQueue: ActionCommandQueue) {
 		this.target = target;
-		this.actionCommandQueue = actionCommandQueue;
+		this.commandQueue = commandQueue;
 		this.previousHandler = null;
 		this.currentHandler = null;
 		this.pendingNext = false;
@@ -29,16 +29,24 @@ export default class ActionCommandDispatcher {
 		return this.target;
 	}
 
-	public getActionCommandQueue(): ActionCommandQueue {
-		return this.actionCommandQueue;
+	public getCommandQueue(): ActionCommandQueue {
+		return this.commandQueue;
 	}
 
-	public getPreviousHandler(): Nullable<ActionExecutor> {
-		return this.previousHandler;
+	public getPreviousCommand(): Nullable<ActionCommand> {
+		if (this.previousHandler == null) {
+			return null;
+		}
+
+		return this.previousHandler.getCommand();
 	}
 
-	public getCurrentHandler(): Nullable<ActionExecutor> {
-		return this.currentHandler;
+	public getCurrentCommand(): Nullable<ActionCommand> {
+		if (this.currentHandler == null) {
+			return null;
+		}
+
+		return this.currentHandler.getCommand();
 	}
 
 	public hasPendingNext(): boolean {
@@ -46,18 +54,11 @@ export default class ActionCommandDispatcher {
 	}
 
 	public update(time: TimeProvider): void {
-		if (this.pendingNext == true) {
+		if (this.currentHandler == null || this.pendingNext == true) {
 			this.previousHandler = this.currentHandler;
-			this.currentHandler = null;
-			this.pendingNext = false;
-		}
-
-		if (this.currentHandler == null) {
 			this.currentHandler = this.dispatchNext();
-
-			if (this.currentHandler == null) {
-				return;
-			}
+			this.pendingNext = false;
+			return;
 		}
 
 		this.currentHandler.update(time);
@@ -67,13 +68,13 @@ export default class ActionCommandDispatcher {
 		}
 	}
 
-	private dispatchNext(): Nullable<ActionExecutor> {
-		if (this.actionCommandQueue.isEmpty()) {
+	private dispatchNext(): Nullable<ActionCommandExecutor> {
+		if (this.commandQueue.isEmpty()) {
 			return null;
 		}
 
-		const command: ActionCommand = this.actionCommandQueue.pop();
-		const handler: ActionExecutor = new ActionExecutor(this.target, command);
+		const command: ActionCommand = this.commandQueue.pop();
+		const handler: ActionCommandExecutor = new ActionCommandExecutor(this.target, command);
 
 		return handler;
 	}

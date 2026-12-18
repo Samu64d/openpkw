@@ -195,20 +195,18 @@ export default class Openpkw extends BrowserCanvasApplication {
 			}
 
 			for (const entity of this.entityList) {
-				if (entity.getName() == "player") {
-					const targetPosition: Vector3d = entity.getPosition().mul(0.25);
-					const cameraPosition: Vector3d = targetPosition.clone().addWith(Openpkw.PLAYER_CAMERA_OFFSET);
+				const entityName: string = entity.getName();
 
-					entity.update(this.getTimeProvider());
-					this.renderer.getCamera().lookAt(cameraPosition, targetPosition);
+				if (entityName == "player") {
+					LivingEntityHelper.centerCameraOn(entity, this.renderer.getCamera(), Openpkw.PLAYER_CAMERA_OFFSET);
 				}
 
-				if (entity.getName() == "npc_0") {
-					LivingEntityHelper.circularWalk(entity, 1, 2);
+				if (entityName == "npc_0") {
+					LivingEntityHelper.walkOnCircle(entity, 1, 2);
 				}
 
-				if (entity.getName() == "npc_1" && Random.int(0, 1024) == 0) {
-					LivingEntityHelper.faceRightSide(entity);
+				if (entityName == "npc_1" && Random.int(0, 1024) == 0) {
+					LivingEntityHelper.faceToRight(entity);
 				}
 
 				entity.update(this.getTimeProvider());

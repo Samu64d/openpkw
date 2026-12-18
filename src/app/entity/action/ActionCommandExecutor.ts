@@ -1,5 +1,5 @@
 //
-// ActionExecutor.ts
+// ActionCommandExecutor.ts
 //
 
 import Nullable from "../../../engine/core/common/Nullable.ts";
@@ -13,7 +13,7 @@ import LivingEntity from "../LivingEntity.ts";
 import Action from "./Action.ts";
 import ActionCommand from "./ActionCommand.ts";
 
-export default class ActionExecutor {
+export default class ActionCommandExecutor {
 
 	private static computeTargetPosition(command: ActionCommand, originPosition: Vector3d): Vector3d {
 		const direction: Direction3d = Direction2d.to3d(command.getDirection());
@@ -46,7 +46,7 @@ export default class ActionExecutor {
 		this.target = target;
 		this.command = command;
 		this.originPosition = target.getPosition();
-		this.targetPosition = ActionExecutor.computeTargetPosition(command, this.originPosition);
+		this.targetPosition = ActionCommandExecutor.computeTargetPosition(command, this.originPosition);
 		this.startTime = -1;
 		this.endTime = -1;
 	}
@@ -78,7 +78,7 @@ export default class ActionExecutor {
 		const stepTime: number = this.command.getStepTime();
 
 		if (stepCount == 0 || stepTime == 0) {
-			this.finish(time);
+			this.finalize(time);
 			return;
 		}
 
@@ -86,12 +86,12 @@ export default class ActionExecutor {
 		const progressFactor: number = elapsedTime / (stepCount * stepTime);
 
 		if (progressFactor >= 1.0) {
-			this.finish(time);
+			this.finalize(time);
 			return;
 		}
 
 		const direction: Direction2d = this.command.getDirection();
-		const position: Vector3d = ActionExecutor.computeProgressPosition(this.originPosition, this.targetPosition, progressFactor, this.command.getTimingFunction());
+		const position: Vector3d = ActionCommandExecutor.computeProgressPosition(this.originPosition, this.targetPosition, progressFactor, this.command.getTimingFunction());
 
 		this.target.setDirection(direction);
 		this.target.setPosition(position);
@@ -101,7 +101,7 @@ export default class ActionExecutor {
 		return this.endTime != -1;
 	}
 
-	private finish(time: TimeProvider): void {
+	private finalize(time: TimeProvider): void {
 		const direction: Direction2d = this.command.getDirection();
 		const position: Vector3d = this.targetPosition;
 

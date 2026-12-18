@@ -15,7 +15,6 @@ import Action from "./action/Action.ts";
 import ActionCommand from "./action/ActionCommand.ts";
 import ActionCommandQueue from "./action/ActionCommandQueue.ts";
 import ActionCommandDispatcher from "./action/ActionCommandDispatcher.ts";
-import ActionExecutor from "./action/ActionExecutor.ts";
 import Entity from "./Entity.ts";
 
 export default class LivingEntity extends Entity {
@@ -29,7 +28,7 @@ export default class LivingEntity extends Entity {
 	private static readonly RUN_ANIMATION_FRAME_TIME: number = 100;
 
 	private readonly queuedActions: ActionCommandQueue;
-	private readonly actionDispatcher: ActionCommandDispatcher;
+	private readonly actionsDispatcher: ActionCommandDispatcher;
 	private readonly spriteList: SpriteRegistry;
 	private readonly spriteBaseName: string;
 	private readonly spriteAnimation: FrameAnimation;
@@ -38,18 +37,18 @@ export default class LivingEntity extends Entity {
 		super(name, initialPosition, initialDirection);
 
 		this.queuedActions = new ActionCommandQueue();
-		this.actionDispatcher = new ActionCommandDispatcher(this, this.queuedActions);
+		this.actionsDispatcher = new ActionCommandDispatcher(this, this.queuedActions);
 		this.spriteList = spriteList;
 		this.spriteBaseName = spriteBaseName;
 		this.spriteAnimation = new FrameAnimation(1, 1);
 	}
 
 	public override update(time: TimeProvider): void {
-		this.actionDispatcher.update(time);
+		this.actionsDispatcher.update(time);
 
 		const currentAction: Action = this.getCurrentAction();
 
-		if (currentAction == Action.NONE) {
+		if (currentAction == Action.NONE || currentAction == Action.FACE) {
 			this.spriteAnimation.setFrameTime(1);
 			this.spriteAnimation.setFrameCount(1);
 		} else if (currentAction == Action.WALK) {
@@ -64,33 +63,40 @@ export default class LivingEntity extends Entity {
 	}
 
 	public getPreviousAction(): Action {
-		const actionExecutor: Nullable<ActionExecutor> = this.actionDispatcher.getPreviousHandler();
+		const command: Nullable<ActionCommand> = this.actionsDispatcher.getPreviousCommand();
 
-		if (actionExecutor == null) {
+		if (command == null) {
 			return Action.NONE;
 		}
 
-		return actionExecutor.getCommand().getAction();
+		return command.getAction();
 	}
 
 	public getCurrentAction(): Action {
-		const actionExecutor: Nullable<ActionExecutor> = this.actionDispatcher.getCurrentHandler();
+		const command: Nullable<ActionCommand> = this.actionsDispatcher.getCurrentCommand();
 
-		if (actionExecutor == null) {
+		if (command == null) {
 			return Action.NONE;
 		}
 
-		return actionExecutor.getCommand().getAction();
+		return command.getAction();
 	}
 
-	public guessNextAction(): Action {
-		const actionExecutor: Nullable<ActionExecutor> = this.actionDispatcher.getCurrentHandler();
+	public guessActionOnNextTick(): Action {
+		const queuedActionCount: number = this.queuedActions.getLength();
+		const hasPendingNext: boolean = this.actionsDispatcher.hasPendingNext();
 
-		if ((this.queuedActions.getLength() == 1 && this.actionDispatcher.hasPendingNext() == true) || actionExecutor == null) {
-			return Action.NONE;
+		if ((queuedActionCount >= 1 && hasPendingNext == true)) {
+			const command: ActionCommand = this.queuedActions.getFirst() as ActionCommand;
+
+			return command.getAction();
 		}
 
-		return this.getCurrentAction();
+		if (hasPendingNext == false) {
+			return this.getCurrentAction();
+		}
+
+		return Action.NONE;
 	}
 
 	public face(direction: Direction2d): void {
@@ -171,8 +177,9 @@ export default class LivingEntity extends Entity {
 		const action: Action = this.getCurrentAction();
 		const actionName: string = (action == Action.NONE || action == Action.FACE) ? "stand" : Action.toString(action);
 		const directionName: string = Direction2d.toString(this.getDirection());
+		const spriteName: string = this.spriteBaseName + "_" + actionName + "_" + directionName;
 
-		return this.spriteList.get(this.spriteBaseName + "_" + actionName + "_" + directionName);
+		return this.spriteList.get(spriteName);
 	}
 
 	public getSpriteTextureIndex(): number {
@@ -180,9 +187,9 @@ export default class LivingEntity extends Entity {
 	}
 
 	private enqueueDeferredAction(action: Action, direction: Direction2d, stepCount: number, stepTime: number, timingFunction: Nullable<AnimationTimingFunction> = null): void {
-		const actionCommand: ActionCommand = new ActionCommand(action, direction, stepCount, stepTime, timingFunction);
+		const command: ActionCommand = new ActionCommand(action, direction, stepCount, stepTime, timingFunction);
 
-		this.queuedActions.push(actionCommand);
+		this.queuedActions.push(command);
 	}
 
 }
