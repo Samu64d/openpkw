@@ -23,8 +23,9 @@ import PropRegistry from "./app/registry/PropRegistry.ts";
 import SpriteRegistry from "./app/registry/SpriteRegistry.ts";
 import ProgramRegistry from "./app/registry/ProgramRegistry.ts";
 import TileMapRegistry from "./app/registry/TileMapRegistry.ts";
-import MovementController from "./app/entity/MovementController.ts";
 import LivingEntity from "./app/entity/LivingEntity.ts";
+import LivingEntityHelper from "./app/entity/LivingEntityHelper.ts";
+import PlayerEntity from "./app/entity/PlayerEntity.ts";
 import LevelRenderer from "./app/renderer/LevelRenderer.ts";
 
 export default class Openpkw extends BrowserCanvasApplication {
@@ -39,48 +40,48 @@ export default class Openpkw extends BrowserCanvasApplication {
 
 	private static instance: Nullable<Openpkw> = null;
 
+	private static readonly RESOLUTION_SCALE_FACTOR: number = 0.65;
+
+	private static readonly ANTIALISING: boolean = false;
+
 	private static readonly LOG_ID: string = "MAIN";
 
 	private static readonly LOG_FILE_NAME: string = "./openpkw.log";
 
+	private static readonly TICK_DURATION: number = 10;
+
 	private static readonly PLAYER_CAMERA_OFFSET: Vector3d = new Vector3d(0.0, 2.75, 2.5);
 
-	private readonly logger: Logger;
 	private readonly keyboard: KeyboardDriver;
-	private renderer: Nullable<LevelRenderer>;
-	private frameTime: number;
-	private lastUpdateTime: number;
-	private lastKeyPressTime: number;
-	private fpsCounter: BrowserFPSCounter;
-
+	private readonly fpsCounter: BrowserFPSCounter;
+	private readonly logger: Logger;
 	private readonly tileRegistry: TileRegistry;
 	private readonly propRegistry: PropRegistry;
 	private readonly spriteRegistry: SpriteRegistry;
 	private readonly programRegistry: ProgramRegistry;
 	private readonly tileMapRegistry: TileMapRegistry;
-	private readonly livingEntityList: LivingEntity[];
-	private player: Nullable<LivingEntity>;
-	private playerController: Nullable<MovementController>;
+	private readonly entityList: LivingEntity[];
+	private tickTime: number;
+	private lastTickUpdateTime: number;
+	private lastKeyPressTime: number;
+	private renderer: Nullable<LevelRenderer>;
 
 	private constructor() {
-		super(BrowserCanvasApplication.ADAPTIVE_RESOLUTION(0.65), false);
+		super(BrowserCanvasApplication.ADAPTIVE_RESOLUTION(Openpkw.RESOLUTION_SCALE_FACTOR), Openpkw.ANTIALISING);
 
-		this.logger = new Logger(Openpkw.LOG_ID, Openpkw.LOG_FILE_NAME);
 		this.keyboard = DriverRegistry.get(KeyboardDriver);
-		this.renderer = null;
-		this.frameTime = 0;
-		this.lastUpdateTime = -1;
-		this.lastKeyPressTime = -1;
 		this.fpsCounter = new BrowserFPSCounter(this, BrowserFPSCounter.MeasurementMode.AVERAGE);
-
+		this.logger = new Logger(Openpkw.LOG_ID, Openpkw.LOG_FILE_NAME);
 		this.tileRegistry = new TileRegistry();
 		this.propRegistry = new PropRegistry();
 		this.spriteRegistry = new SpriteRegistry();
 		this.programRegistry = new ProgramRegistry();
 		this.tileMapRegistry = new TileMapRegistry();
-		this.livingEntityList = new Array<LivingEntity>();
-		this.player = null;
-		this.playerController = null;
+		this.entityList = new Array<LivingEntity>();
+		this.tickTime = 0;
+		this.lastTickUpdateTime = -1;
+		this.lastKeyPressTime = -1;
+		this.renderer = null;
 	}
 
 	public override onReady(): void {
@@ -96,10 +97,9 @@ export default class Openpkw extends BrowserCanvasApplication {
 		this.initAudio();
 		this.fpsCounter.appendToBody();
 
-		this.createLivingEntity("npc_0", new Vector3d(8, 0, 29));
-		this.createLivingEntity("npc_1", new Vector3d(11, 0, 28));
-		this.player = this.createLivingEntity("player", new Vector3d(8, 0, 27));
-		this.playerController = new MovementController(this.keyboard, this.player, MovementController.Configuration.WASD());
+		this.createPlayerEntity(new Vector3d(8, 0, 27));
+		this.createLivingEntity("npc_0", "npc_0", new Vector3d(8, 0, 31));
+		this.createLivingEntity("npc_1", "npc_1", new Vector3d(10, 0, 28));
 	}
 
 	public override onClientResize(width: number, height: number): void {
@@ -111,7 +111,7 @@ export default class Openpkw extends BrowserCanvasApplication {
 		}
 
 		this.renderer.setViewportSize(width, height);
-		this.renderer.draw(this.frameTime);
+		this.renderer.draw(this.tickTime);
 	}
 
 	public override onRenderingContextLost(): void {
@@ -140,14 +140,6 @@ export default class Openpkw extends BrowserCanvasApplication {
 		return this.logger;
 	}
 
-	public getRenderer(): Nullable<LevelRenderer> {
-		return this.renderer;
-	}
-
-	public getFrameTime(): number {
-		return this.frameTime;
-	}
-
 	public getTileRegistry(): TileRegistry {
 		return this.tileRegistry;
 	}
@@ -169,7 +161,19 @@ export default class Openpkw extends BrowserCanvasApplication {
 	}
 
 	public getLivingEntityList(): LivingEntity[] {
-		return this.livingEntityList;
+		return this.entityList;
+	}
+
+	public getTickTime(): number {
+		return this.tickTime;
+	}
+
+	public getRenderer(): Nullable<LevelRenderer> {
+		return this.renderer;
+	}
+
+	private getCurrentTime(): number {
+		return this.getTimeProvider().now();
 	}
 
 	private update(): void {
@@ -177,46 +181,45 @@ export default class Openpkw extends BrowserCanvasApplication {
 			return;
 		}
 
-		const now: number = this.getTimeProvider().now();
-		const elapsed: number = now - this.lastUpdateTime;
+		const currentTime: number = this.getCurrentTime();
+		const elapsedTime: number = currentTime - this.lastTickUpdateTime;
 
-		if (elapsed > 10) {
-			this.lastUpdateTime = now - (elapsed % 10);
+		if (elapsedTime >= Openpkw.TICK_DURATION) {
+			this.lastTickUpdateTime = currentTime - (elapsedTime % Openpkw.TICK_DURATION);
 
 			if (this.keyboard.isKeyPressed("KeyP")) {
-				if (now - this.lastKeyPressTime >= 200) {
-					this.lastKeyPressTime = now;
+				if (currentTime - this.lastKeyPressTime >= 200) {
+					this.lastKeyPressTime = currentTime;
 					this.renderer.setDebugLines(!this.renderer.getDebugLines());
 				}
 			}
 
-			this.frameTime += Math.floor(elapsed / 10);
-		}
+			for (const entity of this.entityList) {
+				if (entity.getName() == "player") {
+					const targetPosition: Vector3d = entity.getPosition().mul(0.25);
+					const cameraPosition: Vector3d = targetPosition.clone().addWith(Openpkw.PLAYER_CAMERA_OFFSET);
 
-		if (this.player != null && this.playerController != null) {
-			const targetPosition: Vector3d = this.player.getPosition().clone().mul(0.25);
-			const cameraPosition: Vector3d = targetPosition.clone().addWith(Openpkw.PLAYER_CAMERA_OFFSET);
+					entity.update(this.getTimeProvider());
+					this.renderer.getCamera().lookAt(cameraPosition, targetPosition);
+				}
 
-			this.playerController.update();
-			this.player.update(this.getTimeProvider());
-			this.renderer.getCamera().lookAt(cameraPosition, targetPosition);
-		}
+				if (entity.getName() == "npc_0") {
+					LivingEntityHelper.circularWalk(entity, 1, 2);
+				}
 
-		for (const entity of this.livingEntityList) {
-			if (entity === this.player) {
-				continue;
+				if (entity.getName() == "npc_1" && Random.int(0, 1024) == 0) {
+					LivingEntityHelper.faceRightSide(entity);
+				}
+
+				entity.update(this.getTimeProvider());
 			}
 
-			entity.update(this.getTimeProvider());
-
-			if (Random.int(0, 1024) == 0) {
-				entity.face(Direction2d.rotateClockwise(entity.getDirection()));
-			}
+			this.tickTime += Math.floor(elapsedTime / Openpkw.TICK_DURATION);
 		}
 
-		this.renderer.draw(this.frameTime);
-		this.browserWindow.requestAnimationFrame(this.update.bind(this));
+		this.renderer.draw(this.tickTime);
 		this.fpsCounter.update();
+		this.browserWindow.requestAnimationFrame(this.update.bind(this));
 	}
 
 	private initLoop(): void {
@@ -228,7 +231,7 @@ export default class Openpkw extends BrowserCanvasApplication {
 
 		this.renderer = new LevelRenderer(this, this.tileMapRegistry.get("tile_map_0"), renderingContext);
 		this.renderer.init();
-		this.lastUpdateTime = this.getTimeProvider().now();
+		this.lastTickUpdateTime = this.getCurrentTime();
 		this.browserWindow.requestAnimationFrame(this.update.bind(this));
 
 		this.logger.info("Requesting update frame completed");
@@ -247,11 +250,17 @@ export default class Openpkw extends BrowserCanvasApplication {
 		void audio.play();
 	}
 
-	private createLivingEntity(spriteBaseName: string, initialPosition: Vector3d): LivingEntity {
-		const entity: LivingEntity = new LivingEntity(this.spriteRegistry, spriteBaseName);
+	private createPlayerEntity(initialPosition: Vector3d): LivingEntity {
+		const player: PlayerEntity = new PlayerEntity("player", this.spriteRegistry, this.keyboard, initialPosition);
 
-		entity.getPosition().setWith(initialPosition);
-		this.livingEntityList.push(entity);
+		this.entityList.push(player);
+		return player;
+	}
+
+	private createLivingEntity(name: string, spriteBaseName: string, initialPosition: Vector3d): LivingEntity {
+		const entity: LivingEntity = new LivingEntity(name, this.spriteRegistry, spriteBaseName, initialPosition, Direction2d.SOUTH);
+
+		this.entityList.push(entity);
 		return entity;
 	}
 

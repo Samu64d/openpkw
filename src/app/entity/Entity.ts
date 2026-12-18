@@ -8,18 +8,26 @@ import TimeProvider from "../../engine/core/time/TimeProvider.ts";
 
 export default abstract class Entity {
 
-	private static readonly INITIAL_DIRECTION: Direction2d = Direction2d.SOUTH;
-
+	protected readonly name: string;
 	protected readonly position: Vector3d;
 	protected direction: Direction2d;
 
-	public constructor() {
-		this.position = new Vector3d();
-		this.direction = Entity.INITIAL_DIRECTION;
+	public constructor(name: string, initialPosition: Vector3d, initialDirection: Direction2d) {
+		this.name = name;
+		this.position = initialPosition.clone();
+		this.direction = initialDirection;
+	}
+
+	public getName(): string {
+		return this.name;
 	}
 
 	public getPosition(): Vector3d {
-		return this.position;
+		return this.position.clone();
+	}
+
+	public setPosition(position: Vector3d): void {
+		this.position.setWith(position);
 	}
 
 	public getDirection(): Direction2d {

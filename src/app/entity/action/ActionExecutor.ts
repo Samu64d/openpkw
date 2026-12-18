@@ -45,7 +45,7 @@ export default class ActionExecutor {
 
 		this.target = target;
 		this.command = command;
-		this.originPosition = target.getPosition().clone();
+		this.originPosition = target.getPosition();
 		this.targetPosition = ActionExecutor.computeTargetPosition(command, this.originPosition);
 		this.startTime = -1;
 		this.endTime = -1;
@@ -94,7 +94,7 @@ export default class ActionExecutor {
 		const position: Vector3d = ActionExecutor.computeProgressPosition(this.originPosition, this.targetPosition, progressFactor, this.command.getTimingFunction());
 
 		this.target.setDirection(direction);
-		this.target.getPosition().setWith(position);
+		this.target.setPosition(position);
 	}
 
 	public hasFinished(): boolean {
@@ -106,7 +106,7 @@ export default class ActionExecutor {
 		const position: Vector3d = this.targetPosition;
 
 		this.target.setDirection(direction);
-		this.target.getPosition().setWith(position);
+		this.target.setPosition(position);
 		this.endTime = time.now();
 	}
 

@@ -1,26 +1,28 @@
 //
-// MovementController.ts
+// KeyboardMovementController.ts
 //
 
-import Supplier from "../../engine/core/common/Supplier.ts";
-import KeyboardDriver from "../../engine/core/interop/KeyboardDriver.ts";
-import Direction2d from "../../engine/core/math/geometry/Direction2d.ts";
-import Record from "../../engine/core/reflection/decorators/Record.ts";
-import Action from "./action/Action.ts";
-import LivingEntity from "./LivingEntity.ts";
+import Supplier from "../../../engine/core/common/Supplier.ts";
+import Direction2d from "../../../engine/core/math/geometry/Direction2d.ts";
+import KeyboardDriver from "../../../engine/core/interop/KeyboardDriver.ts";
+import Record from "../../../engine/core/reflection/decorators/Record.ts";
+import Action from "./../action/Action.ts";
+import LivingEntity from "../LivingEntity.ts";
 
-class MovementController {
+class KeyboardMovementController {
 
 	private static readonly LONG_PRESS_DELAY_TIME: number = 60;
 
 	private readonly keyboard: KeyboardDriver;
 	private readonly target: LivingEntity;
-	private readonly configuration: MovementController.Configuration;
+	private readonly configuration: KeyboardMovementController.Configuration;
+	private disabled: boolean;
 
-	public constructor(keyboard: KeyboardDriver, target: LivingEntity, configuration: MovementController.Configuration) {
+	public constructor(keyboard: KeyboardDriver, target: LivingEntity, configuration: KeyboardMovementController.Configuration) {
 		this.keyboard = keyboard;
 		this.target = target;
 		this.configuration = configuration;
+		this.disabled = false;
 	}
 
 	public update(): void {
@@ -50,34 +52,46 @@ class MovementController {
 		}
 	}
 
-	private canBeUpdated(): boolean {
-		return this.target.guessNextAction() == Action.NONE;
+	public isDisabled(): boolean {
+		return this.disabled;
 	}
 
-	private getKeyPressType(key: string): MovementController.PressType {
+	public disable(): void {
+		this.disabled = true;
+	}
+
+	public enable(): void {
+		this.disabled = false;
+	}
+
+	private canBeUpdated(): boolean {
+		return this.disabled == false && this.target.guessNextAction() == Action.NONE;
+	}
+
+	private getKeyPressType(key: string): KeyboardMovementController.PressType {
 		if (this.keyboard.isKeyPressed(key) == false) {
-			return MovementController.PressType.NONE;
+			return KeyboardMovementController.PressType.NONE;
 		}
 
-		if (this.keyboard.getKeyPressDeltaTime(key) >= MovementController.LONG_PRESS_DELAY_TIME) {
-			return MovementController.PressType.LONG;
+		if (this.keyboard.getKeyPressDeltaTime(key) >= KeyboardMovementController.LONG_PRESS_DELAY_TIME) {
+			return KeyboardMovementController.PressType.LONG;
 		}
 
-		return MovementController.PressType.SHORT;
+		return KeyboardMovementController.PressType.SHORT;
 	}
 
 	private checkAndTryProcessFor(directionKey: string, direction: Direction2d): boolean {
 		const sprintKey: string = this.configuration.getSprintKey();
-		const moveKeyPressType: MovementController.PressType = this.getKeyPressType(directionKey);
-		const sprintKeyPressType: MovementController.PressType = this.getKeyPressType(sprintKey);
+		const moveKeyPressType: KeyboardMovementController.PressType = this.getKeyPressType(directionKey);
+		const sprintKeyPressType: KeyboardMovementController.PressType = this.getKeyPressType(sprintKey);
 
-		if (moveKeyPressType == MovementController.PressType.SHORT) {
+		if (moveKeyPressType == KeyboardMovementController.PressType.SHORT) {
 			this.target.face(direction);
 			return true;
 		}
 
-		if (moveKeyPressType == MovementController.PressType.LONG) {
-			if (sprintKeyPressType == MovementController.PressType.NONE) {
+		if (moveKeyPressType == KeyboardMovementController.PressType.LONG) {
+			if (sprintKeyPressType == KeyboardMovementController.PressType.NONE) {
 				this.target.stepWalk(direction);
 			} else {
 				this.target.stepRun(direction);
@@ -91,7 +105,7 @@ class MovementController {
 
 }
 
-namespace MovementController {
+namespace KeyboardMovementController {
 
 	export const enum PressType {
 		NONE,
@@ -148,4 +162,4 @@ namespace MovementController {
 
 }
 
-export default MovementController;
+export default KeyboardMovementController;

@@ -3,6 +3,7 @@
 //
 
 import Nullable from "../../engine/core/common/Nullable.ts";
+import Vector3d from "../../engine/core/math/Vector3d.ts";
 import Direction2d from "../../engine/core/math/geometry/Direction2d.ts";
 import TimeProvider from "../../engine/core/time/TimeProvider.ts";
 import AnimationTimingFunction from "../../engine/core/animation/AnimationTimingFunction.ts";
@@ -25,7 +26,7 @@ export default class LivingEntity extends Entity {
 
 	private static readonly RUN_STEP_TIME: number = 250;
 
-	private static readonly RUN_ANIMATION_FRAME_TIME: number = 125;
+	private static readonly RUN_ANIMATION_FRAME_TIME: number = 100;
 
 	private readonly queuedActions: ActionCommandQueue;
 	private readonly actionDispatcher: ActionCommandDispatcher;
@@ -33,8 +34,8 @@ export default class LivingEntity extends Entity {
 	private readonly spriteBaseName: string;
 	private readonly spriteAnimation: FrameAnimation;
 
-	public constructor(spriteList: SpriteRegistry, spriteBaseName: string) {
-		super();
+	public constructor(name: string, spriteList: SpriteRegistry, spriteBaseName: string, initialPosition: Vector3d = Vector3d.ZERO(), initialDirection: Direction2d = Direction2d.SOUTH) {
+		super(name, initialPosition, initialDirection);
 
 		this.queuedActions = new ActionCommandQueue();
 		this.actionDispatcher = new ActionCommandDispatcher(this, this.queuedActions);
@@ -113,12 +114,10 @@ export default class LivingEntity extends Entity {
 	}
 
 	public walk(direction: Direction2d, stepCount: number): void {
-		let timingFunction: AnimationTimingFunction;
+		let timingFunction: Nullable<AnimationTimingFunction> = null;
 
 		if (this.getPreviousAction() == Action.NONE || this.getPreviousAction() == Action.FACE) {
 			timingFunction = new CubicBezierTimingFunction(-0.35, 0.15, 0.65, 1.0);
-		} else {
-			timingFunction = new CubicBezierTimingFunction(0.0, 0.35, 0.65, 1.0);
 		}
 
 		this.enqueueDeferredAction(Action.WALK, direction, stepCount, LivingEntity.WALK_STEP_TIME, timingFunction);
