@@ -199,13 +199,9 @@ export default class Openpkw extends BrowserCanvasApplication {
 
 				if (entityName == "player") {
 					LivingEntityHelper.centerCameraOn(entity, this.renderer.getCamera(), Openpkw.PLAYER_CAMERA_OFFSET);
-				}
-
-				if (entityName == "npc_0") {
+				} else if (entityName == "npc_0") {
 					LivingEntityHelper.walkOnCircle(entity, 1, 2);
-				}
-
-				if (entityName == "npc_1" && Random.int(0, 1024) == 0) {
+				} else if (entityName == "npc_1" && Random.int(0, 1024) == 0) {
 					LivingEntityHelper.faceToRight(entity);
 				}
 
