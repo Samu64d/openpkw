@@ -2,6 +2,7 @@
 // ResourceFileType.ts
 //
 
+import ImmutableArray from "../../engine/core/common/ImmutableArray.ts";
 import ReadonlyRecord from "../../engine/core/common/ReadonlyRecord.ts";
 
 enum ResourceFileType {
@@ -16,6 +17,17 @@ enum ResourceFileType {
 }
 
 namespace ResourceFileType {
+
+	const VALUES: ImmutableArray<ResourceFileType> = ImmutableArray.OF([
+		ResourceFileType.ICON,
+		ResourceFileType.MAP,
+		ResourceFileType.MODEL,
+		ResourceFileType.MUSIC,
+		ResourceFileType.VERTEX_SHADER,
+		ResourceFileType.FRAGMENT_SHADER,
+		ResourceFileType.SPRITE,
+		ResourceFileType.TEXTURE
+	]);
 
 	const RESOURCE_FILE_TYPE_TO_FOLDER_NAME_MAP: ReadonlyRecord<ResourceFileType, string> = {
 		[ResourceFileType.ICON]: "icon",
@@ -38,6 +50,14 @@ namespace ResourceFileType {
 		[ResourceFileType.SPRITE]: "json",
 		[ResourceFileType.TEXTURE]: "png"
 	};
+
+	export function getValues(): ImmutableArray<ResourceFileType> {
+		return VALUES;
+	}
+
+	export function is(value: unknown): value is ResourceFileType {
+		return VALUES.includes(value as ResourceFileType) == true;
+	}
 
 	export function getFolderName(type: ResourceFileType): string {
 		return RESOURCE_FILE_TYPE_TO_FOLDER_NAME_MAP[type];

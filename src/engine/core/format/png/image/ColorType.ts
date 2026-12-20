@@ -2,6 +2,7 @@
 // ColorType.ts
 //
 
+import ImmutableArray from "../../../common/ImmutableArray.ts";
 import ReadonlyRecord from "../../../common/ReadonlyRecord.ts";
 
 enum ColorType {
@@ -13,6 +14,14 @@ enum ColorType {
 }
 
 namespace ColorType {
+
+	const VALUES: ImmutableArray<ColorType> = ImmutableArray.OF([
+		ColorType.GRAYSCALE,
+		ColorType.TRUECOLOR,
+		ColorType.INDEXED,
+		ColorType.ALPHA_GRAYSCALE,
+		ColorType.ALPHA_TRUECOLOR
+	]);
 
 	const COLOR_TYPE_TO_CHANNEL_COUNT_MAP: ReadonlyRecord<ColorType, number> = {
 		[ColorType.GRAYSCALE]: 1,
@@ -30,12 +39,12 @@ namespace ColorType {
 		[ColorType.ALPHA_TRUECOLOR]: [8, 16]
 	};
 
+	export function getValues(): ImmutableArray<ColorType> {
+		return VALUES;
+	}
+
 	export function is(value: unknown): value is ColorType {
-		return value === ColorType.GRAYSCALE
-			|| value === ColorType.TRUECOLOR
-			|| value === ColorType.INDEXED
-			|| value === ColorType.ALPHA_GRAYSCALE
-			|| value === ColorType.ALPHA_TRUECOLOR;
+		return VALUES.includes(value as ColorType) == true;
 	}
 
 	export function getChannelCount(colorType: ColorType): number {

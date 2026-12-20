@@ -19,7 +19,7 @@ class ConstructorAfterReturningAdvice<T extends ClassType<object>> extends Const
 			public constructor(...args: any[]) {
 				super(...args);
 
-				if (new.target === wrappedClassType) {
+				if (Object.is(new.target, wrappedClassType) == true) {
 					action.call(this as InstanceType<T>);
 				}
 			}

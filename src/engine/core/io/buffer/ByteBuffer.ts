@@ -140,7 +140,7 @@ export default class ByteBuffer extends BaseByteBuffer implements Disposable.Tar
 	}
 
 	public equals(byteBuffer: ByteBuffer): boolean {
-		if (this === byteBuffer) {
+		if (Object.is(byteBuffer, this) == true) {
 			return true;
 		}
 

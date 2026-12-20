@@ -5,7 +5,6 @@
 import Supplier from "../../common/Supplier.ts";
 import ImmutableArray from "../../common/ImmutableArray.ts";
 import ReadonlyRecord from "../../common/ReadonlyRecord.ts";
-import MathHelper from "../MathHelper.ts";
 import Vector2d from "../Vector2d.ts";
 import Direction3d from "./Direction3d.ts";
 
@@ -18,12 +17,33 @@ enum Direction2d {
 
 namespace Direction2d {
 
-	const VALUES: readonly Direction2d[] = ImmutableArray.OF([
+	const VALUES: ImmutableArray<Direction2d> = ImmutableArray.OF([
 		Direction2d.NORTH,
 		Direction2d.EAST,
 		Direction2d.SOUTH,
 		Direction2d.WEST
 	]);
+
+	const DIRECTION_TO_OPPOSITE_DIRECTION_MAP: ReadonlyRecord<Direction2d, Direction2d> = {
+		[Direction2d.NORTH]: Direction2d.SOUTH,
+		[Direction2d.EAST]: Direction2d.WEST,
+		[Direction2d.SOUTH]: Direction2d.NORTH,
+		[Direction2d.WEST]: Direction2d.EAST
+	};
+
+	const DIRECTION_TO_ROTATED_CLOCKWISE_DIRECTION_MAP: ReadonlyRecord<Direction2d, Direction2d> = {
+		[Direction2d.NORTH]: Direction2d.EAST,
+		[Direction2d.EAST]: Direction2d.SOUTH,
+		[Direction2d.SOUTH]: Direction2d.WEST,
+		[Direction2d.WEST]: Direction2d.NORTH
+	};
+
+	const DIRECTION_TO_ROTATED_COUNTERCLOCKWISE_DIRECTION_MAP: ReadonlyRecord<Direction2d, Direction2d> = {
+		[Direction2d.NORTH]: Direction2d.WEST,
+		[Direction2d.EAST]: Direction2d.NORTH,
+		[Direction2d.SOUTH]: Direction2d.EAST,
+		[Direction2d.WEST]: Direction2d.SOUTH
+	};
 
 	const DIRECTION_TO_VECTOR_SUPPLIER_MAP: ReadonlyRecord<Direction2d, Supplier<Vector2d>> = {
 		[Direction2d.NORTH]: Vector2d.NORTH,
@@ -50,16 +70,20 @@ namespace Direction2d {
 		return VALUES;
 	}
 
+	export function is(value: unknown): value is Direction2d {
+		return VALUES.includes(value as Direction2d) == true;
+	}
+
 	export function getOpposite(direction: Direction2d): Direction2d {
-		return MathHelper.mod(direction + 2, 4);
+		return DIRECTION_TO_OPPOSITE_DIRECTION_MAP[direction];
 	}
 
 	export function rotateClockwise(direction: Direction2d): Direction2d {
-		return MathHelper.mod(direction + 1, 4);
+		return DIRECTION_TO_ROTATED_CLOCKWISE_DIRECTION_MAP[direction];
 	}
 
 	export function rotateCounterclockwise(direction: Direction2d): Direction2d {
-		return MathHelper.mod(direction - 1, 4);
+		return DIRECTION_TO_ROTATED_COUNTERCLOCKWISE_DIRECTION_MAP[direction];
 	}
 
 	export function toVector(direction: Direction2d): Vector2d {

@@ -75,7 +75,7 @@ export default class Logger implements Disposable.Target {
 
 	private buildLogLine(logLevel: LogLevel, message: string): string {
 		const id: string = this.getId();
-		const level: string = logLevel.toString();
+		const level: string = LogLevel.toString(logLevel);
 		const time: string = new Date().toISOString();
 
 		return "[" + id + "] [" + level + "] " + time + ": " + message + "\n";

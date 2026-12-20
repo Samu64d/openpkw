@@ -109,7 +109,7 @@ export default class Chunk {
 	}
 
 	public equals(chunk: Chunk): boolean {
-		return this === chunk || (this.size == chunk.size && this.signature == chunk.signature && this.crc == chunk.crc && this.data.equals(chunk.data));
+		return Object.is(chunk, this) == true || (this.size == chunk.size && this.signature == chunk.signature && this.crc == chunk.crc && this.data.equals(chunk.data));
 	}
 
 }

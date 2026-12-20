@@ -64,7 +64,7 @@ namespace Color {
 	}
 
 	export function equals(color1: Color, color2: Color): boolean {
-		return color1 === color2 || (color1[0] == color2[0] && color1[1] == color2[1] && color1[2] == color2[2] && color1[3] == color2[3]);
+		return Object.is(color1, color2) == true || (color1[0] == color2[0] && color1[1] == color2[1] && color1[2] == color2[2] && color1[3] == color2[3]);
 	}
 
 }

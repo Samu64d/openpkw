@@ -58,7 +58,7 @@ export default class Range {
 	}
 
 	public equals(range: Range): boolean {
-		return this === range || (this.min == range.min && this.max == range.max);
+		return Object.is(range, this) == true || (this.min == range.min && this.max == range.max);
 	}
 
 	public toString(): string {

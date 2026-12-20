@@ -5,7 +5,6 @@
 import Supplier from "../../common/Supplier.ts";
 import ImmutableArray from "../../common/ImmutableArray.ts";
 import ReadonlyRecord from "../../common/ReadonlyRecord.ts";
-import MathHelper from "../MathHelper.ts";
 import Vector3d from "../Vector3d.ts";
 
 enum Direction3d {
@@ -28,6 +27,15 @@ namespace Direction3d {
 		Direction3d.DOWN
 	]);
 
+	const DIRECTION_TO_OPPOSITE_DIRECTION_MAP: ReadonlyRecord<Direction3d, Direction3d> = {
+		[Direction3d.NORTH]: Direction3d.SOUTH,
+		[Direction3d.EAST]: Direction3d.WEST,
+		[Direction3d.SOUTH]: Direction3d.NORTH,
+		[Direction3d.WEST]: Direction3d.EAST,
+		[Direction3d.UP]: Direction3d.DOWN,
+		[Direction3d.DOWN]: Direction3d.UP
+	};
+
 	const DIRECTION_TO_ROTATED_X_CLOCKWISE_DIRECTION_MAP: ReadonlyRecord<Direction3d, Direction3d> = {
 		[Direction3d.NORTH]: Direction3d.DOWN,
 		[Direction3d.EAST]: Direction3d.EAST,
@@ -44,6 +52,24 @@ namespace Direction3d {
 		[Direction3d.WEST]: Direction3d.WEST,
 		[Direction3d.UP]: Direction3d.SOUTH,
 		[Direction3d.DOWN]: Direction3d.NORTH
+	};
+
+	const DIRECTION_TO_ROTATED_Y_CLOCKWISE_DIRECTION_MAP: ReadonlyRecord<Direction3d, Direction3d> = {
+		[Direction3d.NORTH]: Direction3d.EAST,
+		[Direction3d.EAST]: Direction3d.SOUTH,
+		[Direction3d.SOUTH]: Direction3d.WEST,
+		[Direction3d.WEST]: Direction3d.NORTH,
+		[Direction3d.UP]: Direction3d.UP,
+		[Direction3d.DOWN]: Direction3d.DOWN
+	};
+
+	const DIRECTION_TO_ROTATED_Y_COUNTERCLOCKWISE_DIRECTION_MAP: ReadonlyRecord<Direction3d, Direction3d> = {
+		[Direction3d.NORTH]: Direction3d.WEST,
+		[Direction3d.EAST]: Direction3d.NORTH,
+		[Direction3d.SOUTH]: Direction3d.EAST,
+		[Direction3d.WEST]: Direction3d.SOUTH,
+		[Direction3d.UP]: Direction3d.UP,
+		[Direction3d.DOWN]: Direction3d.DOWN
 	};
 
 	const DIRECTION_TO_ROTATED_Z_CLOCKWISE_DIRECTION_MAP: ReadonlyRecord<Direction3d, Direction3d> = {
@@ -82,19 +108,16 @@ namespace Direction3d {
 		[Direction3d.DOWN]: "down"
 	};
 
-	export function getValues(): readonly Direction3d[] {
+	export function getValues(): ImmutableArray<Direction3d> {
 		return VALUES;
 	}
 
-	export function getOpposite(direction: Direction3d): Direction3d {
-		if (direction == Direction3d.UP) {
-			return Direction3d.DOWN;
-		}
-		if (direction == Direction3d.DOWN) {
-			return Direction3d.UP;
-		}
+	export function is(value: unknown): value is Direction3d {
+		return VALUES.includes(value as Direction3d) == true;
+	}
 
-		return MathHelper.mod(direction + 2, 4);
+	export function getOpposite(direction: Direction3d): Direction3d {
+		return DIRECTION_TO_OPPOSITE_DIRECTION_MAP[direction];
 	}
 
 	export function rotateXClockwise(direction: Direction3d): Direction3d {
@@ -106,19 +129,11 @@ namespace Direction3d {
 	}
 
 	export function rotateYClockwise(direction: Direction3d): Direction3d {
-		if (direction == Direction3d.UP || direction == Direction3d.DOWN) {
-			return direction;
-		}
-
-		return MathHelper.mod(direction + 1, 4);
+		return DIRECTION_TO_ROTATED_Y_CLOCKWISE_DIRECTION_MAP[direction];
 	}
 
 	export function rotateYCounterclockwise(direction: Direction3d): Direction3d {
-		if (direction == Direction3d.UP || direction == Direction3d.DOWN) {
-			return direction;
-		}
-
-		return MathHelper.mod(direction - 1, 4);
+		return DIRECTION_TO_ROTATED_Y_COUNTERCLOCKWISE_DIRECTION_MAP[direction];
 	}
 
 	export function rotateZClockwise(direction: Direction3d): Direction3d {

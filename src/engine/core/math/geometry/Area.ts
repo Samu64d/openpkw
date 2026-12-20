@@ -1,16 +1,16 @@
 //
-// Area.ts
+// Rectangle.ts
 //
 
 import Record from "../../reflection/decorators/Record.ts";
 import ArgumentOutOfRangeException from "../../exception/ArgumentOutOfRangeException.ts";
 
 @Record()
-export default class Area {
+export default class Rectangle {
 
 	private readonly width: number;
 	private readonly height: number;
-	private readonly size: number;
+	private readonly area: number;
 
 	public constructor(width: number, height: number) {
 		ArgumentOutOfRangeException.throwIfLessThanOrEqual(width, 0, "width");
@@ -18,7 +18,7 @@ export default class Area {
 
 		this.width = width;
 		this.height = height;
-		this.size = width * height;
+		this.area = width * height;
 	}
 
 	public getWidth(): number {
@@ -29,12 +29,12 @@ export default class Area {
 		return this.height;
 	}
 
-	public getSize(): number {
-		return this.size;
+	public getArea(): number {
+		return this.area;
 	}
 
-	public equals(area: Area): boolean {
-		return this === area || (this.width == area.width && this.height == area.height);
+	public equals(rectangle: Rectangle): boolean {
+		return Object.is(rectangle, this) == true || (this.width == rectangle.width && this.height == rectangle.height);
 	}
 
 }

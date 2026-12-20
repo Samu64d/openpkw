@@ -319,7 +319,7 @@ export default class Matrix4d {
 	}
 
 	public equals(matrix4d: Matrix4d): boolean {
-		return this === matrix4d
+		return Object.is(matrix4d, this) == true
 			|| (
 				this.values[0] == matrix4d.values[0]
 				&& this.values[1] == matrix4d.values[1]
