@@ -127,7 +127,7 @@ export default class Openpkw extends BrowserCanvasApplication {
 			return;
 		}
 
-		const message: string = e.name + ": " + e.message + " \n Stack trace ->\n" + e.stack;
+		const message: string = "Unhandled " + e.name + ": " + e.message + " \n Stack trace ->\n" + e.stack;
 
 		this.logger.critical(message);
 	}
