@@ -52,7 +52,7 @@ export default class Openpkw extends BrowserCanvasApplication {
 
 	private static readonly PLAYER_PERSPECTIVE_CAMERA_OFFSET: Vector3d = new Vector3d(0.0, 2.75, 2.5);
 
-	private static readonly PLAYER_ORTHOGRAPHIC_CAMERA_OFFSET: Vector3d = new Vector3d(2.5, 2.75, 2.5);
+	private static readonly PLAYER_ORTHOGRAPHIC_CAMERA_OFFSET: Vector3d = new Vector3d(-2.5, 2.75, 2.5);
 
 	private readonly keyboard: KeyboardDriver;
 	private readonly fpsCounter: BrowserFPSCounter;

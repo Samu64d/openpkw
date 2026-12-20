@@ -43,7 +43,7 @@ export default class LevelRenderer {
 
 	private static readonly FOV: number = 0.785;
 
-	private static readonly ORTHOGRAPHIC_ZOOM: number = 2.0;
+	private static readonly ORTHOGRAPHIC_ZOOM: number = 1.75;
 
 	private readonly tileMap: TileMap;
 	private readonly context: WebGL2RenderingContext;
