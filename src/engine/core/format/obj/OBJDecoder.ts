@@ -3,11 +3,11 @@
 //
 
 import Nullable from "../../common/Nullable.ts";
+import StringHelper from "../../string/StringHelper.ts";
 import ByteBuffer from "../../io/buffer/ByteBuffer.ts";
 import SingleValueDecoder from "../../codec/SingleValueDecoder.ts";
 import StringByteDecoder from "../../codec/StringByteDecoder.ts";
 import Mesh from "../../resource/Mesh.ts";
-import StringHelper from "../../util/StringHelper.ts";
 
 /**
  * @todo Full implementation

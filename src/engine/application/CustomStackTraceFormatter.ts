@@ -3,7 +3,7 @@
 //
 
 import Nullable from "../core/common/Nullable.ts";
-import StringHelper from "../core/util/StringHelper.ts";
+import StringHelper from "../core/string/StringHelper.ts";
 
 export default class CustomStackTraceFormatter {
 

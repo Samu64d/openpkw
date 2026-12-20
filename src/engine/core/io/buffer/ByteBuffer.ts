@@ -135,7 +135,6 @@ export default class ByteBuffer extends BaseByteBuffer implements Disposable.Tar
 		const sourceView: Uint8Array = new Uint8Array(sourceBuffer).subarray(0, this.capacity);
 
 		Spannable.copyTo(this.sourceArray, sourceView);
-
 		return new ByteBuffer(sourceBuffer, 0, this.capacity, this.readonly, true);
 	}
 
