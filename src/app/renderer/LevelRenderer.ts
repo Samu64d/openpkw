@@ -11,6 +11,7 @@ import Color from "../../engine/core/rendering/Color.ts";
 import Colors from "../../engine/core/rendering/Colors.ts";
 import Viewport from "../../engine/core/rendering/Viewport.ts";
 import PerspectiveProjection from "../../engine/core/rendering/PerspectiveProjection.ts";
+import OrthographicProjection from "../../engine/core/rendering/OrthographicProjection.ts";
 import Camera from "../../engine/core/rendering/Camera.ts";
 import Exception from "../../engine/core/exception/Exception.ts";
 import GLVertexBuffer from "../../engine/drivers/graphic/gl/GLVertexBuffer.ts";
@@ -42,6 +43,8 @@ export default class LevelRenderer {
 
 	private static readonly FOV: number = 0.785;
 
+	private static readonly ORTHOGRAPHIC_ZOOM: number = 2.0;
+
 	private readonly tileMap: TileMap;
 	private readonly context: WebGL2RenderingContext;
 	private readonly tiles: Map<string, Tile>;
@@ -54,10 +57,12 @@ export default class LevelRenderer {
 	private readonly programMap: Map<string, GLProgram>;
 	private readonly contextManager: GLContextManager;
 	private readonly viewport: Viewport;
-	private readonly projection: PerspectiveProjection;
+	private readonly perspectiveProjection: PerspectiveProjection;
+	private readonly orthographicProjection: OrthographicProjection;
 	private readonly camera: Camera;
 	private time: number;
 	private debugLines: boolean;
+	private debugOrthographic: boolean;
 
 	public constructor(openpkw: Openpkw, tileMap: TileMap, context: WebGL2RenderingContext) {
 		this.tileMap = tileMap;
@@ -72,10 +77,13 @@ export default class LevelRenderer {
 		this.modelProgramMap = new Map<string, GLProgram>();
 		this.contextManager = new GLContextManager(context);
 		this.viewport = new Viewport(this.context.canvas.width, this.context.canvas.height);
-		this.projection = new PerspectiveProjection(this.viewport.getAspectRatio(), LevelRenderer.FOV, LevelRenderer.NEAR_DISTANCE, LevelRenderer.FAR_DISTANCE);
+		this.perspectiveProjection = new PerspectiveProjection(this.viewport.getAspectRatio(), LevelRenderer.FOV, LevelRenderer.NEAR_DISTANCE, LevelRenderer.FAR_DISTANCE);
+		this.orthographicProjection = new OrthographicProjection(-1.0, 1.0, 1.0, -1.0, LevelRenderer.NEAR_DISTANCE, LevelRenderer.FAR_DISTANCE);
+		this.orthographicProjection.setZoomWithAspectRatio(LevelRenderer.ORTHOGRAPHIC_ZOOM, this.viewport.getAspectRatio());
 		this.camera = new Camera();
 		this.time = 0;
 		this.debugLines = false;
+		this.debugOrthographic = false;
 	}
 
 	public init(): void {
@@ -89,7 +97,11 @@ export default class LevelRenderer {
 
 	public setViewportSize(width: number, height: number): void {
 		this.viewport.setSize(width, height);
-		this.projection.setAspectRatio(this.viewport.getAspectRatio());
+
+		const aspectRatio: number = this.viewport.getAspectRatio();
+
+		this.perspectiveProjection.setAspectRatio(aspectRatio);
+		this.orthographicProjection.setZoomWithAspectRatio(LevelRenderer.ORTHOGRAPHIC_ZOOM, aspectRatio);
 	}
 
 	public getDebugLines(): boolean {
@@ -98,6 +110,14 @@ export default class LevelRenderer {
 
 	public setDebugLines(debugLines: boolean): void {
 		this.debugLines = debugLines;
+	}
+
+	public getDebugOrthographic(): boolean {
+		return this.debugOrthographic;
+	}
+
+	public setDebugOrthographic(debugOrthographic: boolean): void {
+		this.debugOrthographic = debugOrthographic;
 	}
 
 	public getCamera(): Camera {
@@ -220,10 +240,12 @@ export default class LevelRenderer {
 			const viewportSizeLocation = this.context.getUniformLocation(program.getProgramObject(), "viewportSize");
 			const projectionLocation = this.context.getUniformLocation(program.getProgramObject(), "projection");
 			const timeLocation = this.context.getUniformLocation(program.getProgramObject(), "time");
+			const viewportSize: number[] = this.viewport.getSize();
+			const projectionMatrix: readonly number[] = this.debugOrthographic == true ? this.orthographicProjection.getMatrix() : this.perspectiveProjection.getMatrix();
 
 			program.use();
-			this.context.uniform2iv(viewportSizeLocation, this.viewport.getSize());
-			this.context.uniformMatrix4fv(projectionLocation, false, this.projection.getMatrix());
+			this.context.uniform2iv(viewportSizeLocation, viewportSize);
+			this.context.uniformMatrix4fv(projectionLocation, false, projectionMatrix);
 			this.context.uniform1f(timeLocation, this.time / 100.0);
 			program.unuse();
 		}
@@ -239,7 +261,7 @@ export default class LevelRenderer {
 			throw new Exception("Cannot retrive texture frame with index " + textureIndex.toString());
 		}
 
-		const elementType: GLenum = this.debugLines ? this.context.LINE_STRIP : this.context.TRIANGLES;
+		const elementType: GLenum = this.debugLines == true ? this.context.LINE_STRIP : this.context.TRIANGLES;
 
 		program.use();
 		this.context.uniformMatrix4fv(modelViewLocation, false, multiplyAll(this.camera.getMatrix(), modelView));

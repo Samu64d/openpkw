@@ -11,7 +11,7 @@ import BrowserWindow from "../../../platform/browser/BrowserWindow.ts";
 @Disposable()
 class BrowserKeyboardDriver extends KeyboardDriver implements Disposable.Target {
 
-	private static readonly KEY_LIST: string[] = ["KeyW", "KeyP", "KeyA", "KeyS", "KeyD", "ShiftLeft", "ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown"];
+	private static readonly KEY_LIST: string[] = ["KeyW", "KeyO", "KeyP", "KeyA", "KeyS", "KeyD", "ShiftLeft", "ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown"];
 
 	private readonly browserWindow: BrowserWindow;
 	private readonly browserWindowEvents: EventRegistrationTracker<WindowEventMap>;

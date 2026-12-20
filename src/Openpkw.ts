@@ -50,7 +50,9 @@ export default class Openpkw extends BrowserCanvasApplication {
 
 	private static readonly TICK_DURATION: number = 10;
 
-	private static readonly PLAYER_CAMERA_OFFSET: Vector3d = new Vector3d(0.0, 2.75, 2.5);
+	private static readonly PLAYER_PERSPECTIVE_CAMERA_OFFSET: Vector3d = new Vector3d(0.0, 2.75, 2.5);
+
+	private static readonly PLAYER_ORTHOGRAPHIC_CAMERA_OFFSET: Vector3d = new Vector3d(2.5, 2.75, 2.5);
 
 	private readonly keyboard: KeyboardDriver;
 	private readonly fpsCounter: BrowserFPSCounter;
@@ -187,18 +189,26 @@ export default class Openpkw extends BrowserCanvasApplication {
 		if (elapsedTime >= Openpkw.TICK_DURATION) {
 			this.lastTickUpdateTime = currentTime - (elapsedTime % Openpkw.TICK_DURATION);
 
-			if (this.keyboard.isKeyPressed("KeyP")) {
-				if (currentTime - this.lastKeyPressTime >= 200) {
-					this.lastKeyPressTime = currentTime;
+			if (currentTime - this.lastKeyPressTime >= 100) {
+				if (this.keyboard.isKeyPressed("KeyP")) {
 					this.renderer.setDebugLines(!this.renderer.getDebugLines());
+					this.lastKeyPressTime = currentTime;
 				}
+
+				if (this.keyboard.isKeyPressed("KeyO")) {
+					this.renderer.setDebugOrthographic(!this.renderer.getDebugOrthographic());
+					this.lastKeyPressTime = currentTime;
+				}
+
 			}
 
 			for (const entity of this.entityList) {
 				const entityName: string = entity.getName();
 
 				if (entityName == "player") {
-					LivingEntityHelper.centerCameraOn(entity, this.renderer.getCamera(), Openpkw.PLAYER_CAMERA_OFFSET);
+					const cameraOffset: Vector3d = this.renderer.getDebugOrthographic() == true ? Openpkw.PLAYER_ORTHOGRAPHIC_CAMERA_OFFSET : Openpkw.PLAYER_PERSPECTIVE_CAMERA_OFFSET;
+
+					LivingEntityHelper.centerCameraOn(entity, this.renderer.getCamera(), cameraOffset);
 				} else if (entityName == "npc_0") {
 					LivingEntityHelper.walkOnCircle(entity, 1, 2);
 				} else if (entityName == "npc_1" && Random.int(0, 1024) == 0) {

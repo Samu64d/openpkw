@@ -84,6 +84,15 @@ export default class OrthographicProjection extends Projection {
 		this.invalidateMatrix();
 	}
 
+	public setZoomWithAspectRatio(zoom: number, aspectRatio: number): void {
+		const halfWidth: number = zoom * aspectRatio;
+
+		this.setLeft(-halfWidth);
+		this.setRight(halfWidth);
+		this.setTop(zoom);
+		this.setBottom(-zoom);
+	}
+
 	protected override updateMatrix(): void {
 		const left: number = this.left;
 		const right: number = this.right;
