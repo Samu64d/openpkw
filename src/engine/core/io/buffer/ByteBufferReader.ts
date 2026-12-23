@@ -33,10 +33,12 @@ export default class ByteBufferReader<T extends BaseByteBuffer = BaseByteBuffer>
 		if (this.isLittleEndian(endianness) == true) {
 			const b0: number = src[index];
 			const b1: number = src[index + 1] << 8;
+
 			value = b0 | b1;
 		} else {
 			const b0: number = src[index] << 8;
 			const b1: number = src[index + 1];
+
 			value = b0 | b1;
 		}
 
@@ -53,11 +55,13 @@ export default class ByteBufferReader<T extends BaseByteBuffer = BaseByteBuffer>
 			const b0: number = src[index];
 			const b1: number = src[index + 1] << 8;
 			const b2: number = src[index + 2] << 16;
+
 			value = b0 | b1 | b2;
 		} else {
 			const b0: number = src[index] << 16;
 			const b1: number = src[index + 1] << 8;
 			const b2: number = src[index + 2];
+
 			value = b0 | b1 | b2;
 		}
 
@@ -75,12 +79,14 @@ export default class ByteBufferReader<T extends BaseByteBuffer = BaseByteBuffer>
 			const b1: number = src[index + 1] << 8;
 			const b2: number = src[index + 2] << 16;
 			const b3: number = src[index + 3] << 24;
+
 			value = (b0 | b1 | b2 | b3) >>> 0;
 		} else {
 			const b0: number = src[index] << 24;
 			const b1: number = src[index + 1] << 16;
 			const b2: number = src[index + 2] << 8;
 			const b3: number = src[index + 3];
+
 			value = (b0 | b1 | b2 | b3) >>> 0;
 		}
 
