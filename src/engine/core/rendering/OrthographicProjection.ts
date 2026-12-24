@@ -103,23 +103,20 @@ export default class OrthographicProjection extends Projection {
 		const rightMLeft: number = right - left;
 		const topMBottom: number = top - bottom;
 		const farMNear: number = far - near;
+		const a00: number = 2.0 / rightMLeft;
+		const a03: number = -(right + left) / rightMLeft;
+		const a11: number = 2.0 / topMBottom;
+		const a13: number = -(top + bottom) / topMBottom;
+		const a22: number = -2.0 / farMNear;
+		const a23: number = -(far + near) / farMNear;
+		const a33: number = 1.0;
 
-		this.matrix[0] = 2.0 / rightMLeft;
-		this.matrix[1] = 0.0;
-		this.matrix[2] = 0.0;
-		this.matrix[3] = 0.0;
-		this.matrix[4] = 0.0;
-		this.matrix[5] = 2.0 / topMBottom;
-		this.matrix[6] = 0.0;
-		this.matrix[7] = 0.0;
-		this.matrix[8] = 0.0;
-		this.matrix[9] = 0.0;
-		this.matrix[10] = -2.0 / farMNear;
-		this.matrix[11] = 0.0;
-		this.matrix[12] = -((right + left) / rightMLeft);
-		this.matrix[13] = -((top + bottom) / topMBottom);
-		this.matrix[14] = -((far + near) / farMNear);
-		this.matrix[15] = 1.0;
+		this.matrix.set(
+			a00, 0.0, 0.0, a03,
+			0.0, a11, 0.0, a13,
+			0.0, 0.0, a22, a23,
+			0.0, 0.0, 0.0, a33
+		);
 
 		super.updateMatrix();
 	}

@@ -10,5 +10,4 @@
 - Implements full OBJDecoder
 - Implements built-in DeflateDecoder
 - Add CBORDecoder
-- Remove matrix array based functions
 - Add basic ECS system

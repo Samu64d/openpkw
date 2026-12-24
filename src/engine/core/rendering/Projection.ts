@@ -2,13 +2,14 @@
 // Projection.ts
 //
 
+import Matrix4d from "../math/Matrix4d.ts";
 import InvalidRangeException from "../exception/InvalidRangeException.ts";
 
 export default abstract class Projection {
 
 	protected nearDistance: number;
 	protected farDistance: number;
-	protected readonly matrix: number[];
+	protected readonly matrix: Matrix4d;
 
 	private matrixValid: boolean;
 
@@ -17,7 +18,7 @@ export default abstract class Projection {
 
 		this.nearDistance = nearDistance;
 		this.farDistance = farDistance;
-		this.matrix = new Array<number>(16);
+		this.matrix = new Matrix4d();
 		this.matrixValid = false;
 	}
 
@@ -51,7 +52,7 @@ export default abstract class Projection {
 		this.invalidateMatrix();
 	}
 
-	public getMatrix(): readonly number[] {
+	public getMatrix(): Matrix4d {
 		if (this.isMatrixValid() == false) {
 			this.updateMatrix();
 		}

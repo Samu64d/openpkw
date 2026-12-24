@@ -3,6 +3,7 @@
 //
 
 import Vector3d from "../math/Vector3d.ts";
+import Matrix4d from "../math/Matrix4d.ts";
 
 export default class Camera {
 
@@ -12,7 +13,7 @@ export default class Camera {
 	private readonly yAxis: Vector3d;
 	private readonly zAxis: Vector3d;
 	private readonly upDirection: Vector3d;
-	private readonly matrix: number[];
+	private readonly matrix: Matrix4d;
 	private matrixValid: boolean;
 
 	public constructor(position: Vector3d = Vector3d.ZERO()) {
@@ -22,7 +23,7 @@ export default class Camera {
 		this.yAxis = new Vector3d();
 		this.zAxis = new Vector3d();
 		this.upDirection = Vector3d.UP();
-		this.matrix = new Array<number>(16);
+		this.matrix = new Matrix4d();
 		this.matrixValid = false;
 	}
 
@@ -57,7 +58,7 @@ export default class Camera {
 		this.setTargetPosition(targetPosition);
 	}
 
-	public getMatrix(): readonly number[] {
+	public getMatrix(): Matrix4d {
 		if (this.matrixValid == false) {
 			this.updateMatrix();
 		}
@@ -70,22 +71,26 @@ export default class Camera {
 		this.xAxis.setWith(this.upDirection).cross(this.zAxis).normalize();
 		this.yAxis.setWith(this.zAxis).cross(this.xAxis).normalize();
 
-		this.matrix[0] = this.xAxis.getX();
-		this.matrix[1] = this.yAxis.getX();
-		this.matrix[2] = this.zAxis.getX();
-		this.matrix[3] = 0.0;
-		this.matrix[4] = this.xAxis.getY();
-		this.matrix[5] = this.yAxis.getY();
-		this.matrix[6] = this.zAxis.getY();
-		this.matrix[7] = 0.0;
-		this.matrix[8] = this.xAxis.getZ();
-		this.matrix[9] = this.yAxis.getZ();
-		this.matrix[10] = this.zAxis.getZ();
-		this.matrix[11] = 0.0;
-		this.matrix[12] = -this.xAxis.dot(this.position);
-		this.matrix[13] = -this.yAxis.dot(this.position);
-		this.matrix[14] = -this.zAxis.dot(this.position);
-		this.matrix[15] = 1.0;
+		const a00: number = this.xAxis.getX();
+		const a01: number = this.xAxis.getY();
+		const a02: number = this.xAxis.getZ();
+		const a03: number = -this.xAxis.dot(this.position);
+		const a10: number = this.yAxis.getX();
+		const a11: number = this.yAxis.getY();
+		const a12: number = this.yAxis.getZ();
+		const a13: number = -this.yAxis.dot(this.position);
+		const a20: number = this.zAxis.getX();
+		const a21: number = this.zAxis.getY();
+		const a22: number = this.zAxis.getZ();
+		const a23: number = -this.zAxis.dot(this.position);
+		const a33: number = 1.0;
+
+		this.matrix.set(
+			a00, a01, a02, a03,
+			a10, a11, a12, a13,
+			a20, a21, a22, a23,
+			0.0, 0.0, 0.0, a33
+		);
 
 		this.matrixValid = true;
 	}

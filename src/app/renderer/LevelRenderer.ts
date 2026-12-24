@@ -4,7 +4,7 @@
 
 import MathHelper from "../../engine/core/math/MathHelper.ts";
 import Vector3d from "../../engine/core/math/Vector3d.ts";
-import { multiplyAll, rot, translate } from "../../engine/core/math/Matrix4d.ts";
+import Matrix4d from "../../engine/core/math/Matrix4d.ts";
 import Image from "../../engine/core/resource/Image.ts";
 import Mesh from "../../engine/core/resource/Mesh.ts";
 import Color from "../../engine/core/rendering/Color.ts";
@@ -241,17 +241,17 @@ export default class LevelRenderer {
 			const projectionLocation = this.context.getUniformLocation(program.getProgramObject(), "projection");
 			const timeLocation = this.context.getUniformLocation(program.getProgramObject(), "time");
 			const viewportSize: number[] = this.viewport.getSize();
-			const projectionMatrix: readonly number[] = this.debugOrthographic == true ? this.orthographicProjection.getMatrix() : this.perspectiveProjection.getMatrix();
+			const projectionMatrix: Matrix4d = this.debugOrthographic == true ? this.orthographicProjection.getMatrix() : this.perspectiveProjection.getMatrix();
 
 			program.use();
 			this.context.uniform2iv(viewportSizeLocation, viewportSize);
-			this.context.uniformMatrix4fv(projectionLocation, false, projectionMatrix);
+			this.context.uniformMatrix4fv(projectionLocation, false, projectionMatrix.getArray());
 			this.context.uniform1f(timeLocation, this.time / 100.0);
 			program.unuse();
 		}
 	}
 
-	private drawModel(modelName: string, modelView: number[], textureIndex: number = 0): void {
+	private drawModel(modelName: string, modelMatrix: Matrix4d, textureIndex: number = 0): void {
 		const program: GLProgram = this.modelProgramMap.get(modelName) as GLProgram;
 		const modelViewLocation = this.context.getUniformLocation(program.getProgramObject(), "modelView");
 		const vao: GLVertexArray = this.modelMap.get(modelName) as GLVertexArray;
@@ -262,14 +262,16 @@ export default class LevelRenderer {
 		}
 
 		const elementType: GLenum = this.debugLines == true ? this.context.LINE_STRIP : this.context.TRIANGLES;
+		const modelViewMatrix: Matrix4d = this.camera.getMatrix().clone().mul(modelMatrix);
 
 		program.use();
-		this.context.uniformMatrix4fv(modelViewLocation, false, multiplyAll(this.camera.getMatrix(), modelView));
+		this.context.uniformMatrix4fv(modelViewLocation, false, modelViewMatrix.getArray());
 		vao.bind();
 		texture.bind();
 		this.context.drawElements(elementType, vao.ebo, this.context.UNSIGNED_INT, 0);
 		vao.unbind();
 		program.unuse();
+		modelViewMatrix.dispose();
 	}
 
 	private drawTile(tileName: string, tileXPos: number, tileYPos: number, tileZPos: number, rotation: number = 0): void {
@@ -277,28 +279,42 @@ export default class LevelRenderer {
 		const modelXPos: number = tileXPos * step;
 		const modelYPos: number = tileYPos * step;
 		const modelZPos: number = tileZPos * step;
-		let modelView: number[] = translate(modelXPos, modelYPos, modelZPos);
+		const modelMatrix: Matrix4d = Matrix4d.TRANSLATE(modelXPos, modelYPos, modelZPos);
 		const textureIndex: number = tileName == "grass" ? (MathHelper.mod(tileZPos, 4) * 4) + MathHelper.mod(tileXPos, 4) : 0;
 
 		if (rotation != 0) {
-			modelView = multiplyAll(modelView, rot(rotation / 180 * Math.PI, 0, 0));
+			const rotationMatrix: Matrix4d = Matrix4d.ROTATE(rotation / 180 * Math.PI, 0, 0);
+
+			modelMatrix.mul(rotationMatrix);
+			rotationMatrix.dispose();
 		}
 
-		this.drawModel(tileName, modelView, textureIndex);
+		try {
+			this.drawModel(tileName, modelMatrix, textureIndex);
+		} finally {
+			modelMatrix.dispose();
+		}
 	}
 
-	private drawProp(propName: string, xPos: number, yPos: number, zPos: number, rotX: number = 0): void {
+	private drawProp(propName: string, xPos: number, yPos: number, zPos: number, xRotation: number = 0): void {
 		const step: number = 0.25;
 		const modelXPos: number = (xPos - 0.5) * step;
 		const modelYPos: number = yPos * step;
 		const modelZPos: number = (zPos - 0.5) * step;
-		let modelView: number[] = translate(modelXPos, modelYPos, modelZPos);
+		const modelMatrix: Matrix4d = Matrix4d.TRANSLATE(modelXPos, modelYPos, modelZPos);
 
-		if (rotX != 0) {
-			modelView = multiplyAll(modelView, rot(rotX / 180 * Math.PI, 0, 0));
+		if (xRotation != 0) {
+			const rotationMatrix: Matrix4d = Matrix4d.ROTATE(xRotation / 180 * Math.PI, 0, 0);
+
+			modelMatrix.mul(rotationMatrix);
+			rotationMatrix.dispose();
 		}
 
-		this.drawModel(propName, modelView);
+		try {
+			this.drawModel(propName, modelMatrix);
+		} finally {
+			modelMatrix.dispose();
+		}
 	}
 
 	private drawSprite(spriteName: string, xPos: number, yPos: number, zPos: number, frameIndex: number = 0): void {
@@ -306,9 +322,13 @@ export default class LevelRenderer {
 		const modelXPos: number = (xPos - 0.6) * step;
 		const modelYPos: number = yPos * step + 0.12;
 		const modelZPos: number = (zPos + 0.4) * step;
-		let modelView: number[] = translate(modelXPos, modelYPos, modelZPos);
+		const modelMatrix: Matrix4d = Matrix4d.TRANSLATE(modelXPos, modelYPos, modelZPos);
 
-		this.drawModel(spriteName, modelView, frameIndex);
+		try {
+			this.drawModel(spriteName, modelMatrix, frameIndex);
+		} finally {
+			modelMatrix.dispose();
+		}
 	}
 
 	private drawMap(): void {
@@ -349,9 +369,9 @@ export default class LevelRenderer {
 			const xPos: number = prop.pos[0];
 			const yPos: number = prop.pos[1];
 			const zPos: number = prop.pos[2];
-			const rot: number = prop.rot ?? 0;
+			const xRotation: number = prop.rot ?? 0;
 
-			this.drawProp(propName, xPos, yPos, zPos, rot);
+			this.drawProp(propName, xPos, yPos, zPos, xRotation);
 		}
 
 		const entityList: LivingEntity[] = Openpkw.getInstance().getLivingEntityList();

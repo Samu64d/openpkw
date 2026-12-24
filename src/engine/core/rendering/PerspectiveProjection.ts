@@ -55,25 +55,20 @@ export default class PerspectiveProjection extends Projection {
 	protected override updateMatrix(): void {
 		const near: number = this.nearDistance;
 		const far: number = this.farDistance;
-		const invRange: number = -1.0 / (far - near);
+		const invFarMNear: number = 1.0 / (far - near);
 		const f: number = Math.tan(Math.PI * 0.5 - this.fieldOfView * 0.5);
+		const a00: number = f / this.aspectRatio;
+		const a11: number = f;
+		const a22: number = -(near + far) * invFarMNear;
+		const a23: number = -2.0 * near * far * invFarMNear;
+		const a32: number = -1.0;
 
-		this.matrix[0] = f / this.aspectRatio;
-		this.matrix[1] = 0.0;
-		this.matrix[2] = 0.0;
-		this.matrix[3] = 0.0;
-		this.matrix[4] = 0.0;
-		this.matrix[5] = f;
-		this.matrix[6] = 0.0;
-		this.matrix[7] = 0.0;
-		this.matrix[8] = 0.0;
-		this.matrix[9] = 0.0;
-		this.matrix[10] = (near + far) * invRange;
-		this.matrix[11] = -1.0;
-		this.matrix[12] = 0.0;
-		this.matrix[13] = 0.0;
-		this.matrix[14] = near * far * invRange * 2.0;
-		this.matrix[15] = 0.0;
+		this.matrix.set(
+			a00, 0.0, 0.0, 0.0,
+			0.0, a11, 0.0, 0.0,
+			0.0, 0.0, a22, a23,
+			0.0, 0.0, a32, 0.0
+		);
 
 		super.updateMatrix();
 	}
