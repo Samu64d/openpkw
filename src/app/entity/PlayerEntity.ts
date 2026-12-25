@@ -12,12 +12,14 @@ import LivingEntity from "./LivingEntity.ts";
 
 export default class PlayerEntity extends LivingEntity {
 
+	private static readonly SPRITE_NAME: string = "player";
+
 	private static readonly CONTROLLER_CONFIGURATION: KeyboardMovementController.Configuration = KeyboardMovementController.Configuration.WASD();
 
 	private readonly controller: KeyboardMovementController;
 
 	public constructor(name: string, spriteList: SpriteRegistry, keyboard: KeyboardDriver, initialPosition: Vector3d = Vector3d.ZERO(), initialDirection: Direction2d = Direction2d.SOUTH) {
-		super(name, spriteList, "player", initialPosition, initialDirection);
+		super(name, spriteList, PlayerEntity.SPRITE_NAME, initialPosition, initialDirection);
 
 		this.controller = new KeyboardMovementController(keyboard, this, PlayerEntity.CONTROLLER_CONFIGURATION);
 	}
