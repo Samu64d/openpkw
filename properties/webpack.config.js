@@ -2,7 +2,7 @@
 // webpack.config.js
 //
 
-import path from "path";
+import * as Path from "node:path";
 
 /** @type {import("webpack").Configuration} **/
 export default [
@@ -13,9 +13,10 @@ export default [
 			rules: [
 				{
 					exclude: /node_modules/,
+					include: Path.resolve(import.meta.dirname, "..\\src"),
 					loader: "ts-loader",
 					options: {
-						configFile: path.resolve(import.meta.dirname, ".\\tsconfig.json"),
+						configFile: Path.resolve(import.meta.dirname, ".\\tsconfig.json"),
 						transpileOnly: true
 					},
 					test: /\.ts$/
@@ -24,7 +25,7 @@ export default [
 		},
 		output: {
 			filename: "Main.cjs",
-			path: path.resolve(import.meta.dirname, "..\\build\\lib")
+			path: Path.resolve(import.meta.dirname, "..\\build\\lib")
 		},
 		target: "electron-main"
 	},
@@ -35,18 +36,19 @@ export default [
 			rules: [
 				{
 					exclude: /node_modules/,
+					include: Path.resolve(import.meta.dirname, "..\\src"),
 					loader: "ts-loader",
 					options: {
-						configFile: path.resolve(import.meta.dirname, ".\\tsconfig.json"),
+						configFile: Path.resolve(import.meta.dirname, ".\\tsconfig.json"),
 						transpileOnly: true
 					},
-					test: /\.ts|.tsx$/
+					test: /\.ts$/
 				}
 			]
 		},
 		output: {
 			filename: "Renderer.js",
-			path: path.resolve(import.meta.dirname, "..\\build\\lib")
+			path: Path.resolve(import.meta.dirname, "..\\build\\lib")
 		},
 		target: "electron-renderer"
 	}
